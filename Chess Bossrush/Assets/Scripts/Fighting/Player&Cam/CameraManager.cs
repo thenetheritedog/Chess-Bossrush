@@ -58,7 +58,6 @@ public class CameraManager : MonoBehaviour
 
     void CheckLockOn()
     {
-        Debug.Log("checking");
         Collider[] hitObjects = Physics.OverlapSphere(transform.position, 30f, entity);
         GameObject lockingOn = null;
         float distance = Mathf.Infinity;

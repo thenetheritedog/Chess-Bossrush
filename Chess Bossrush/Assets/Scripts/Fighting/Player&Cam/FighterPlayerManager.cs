@@ -71,18 +71,18 @@ public class FighterPlayerManager : MonoBehaviour
             {
                 anim.animator.SetFloat("parryAmount", 0);
                 weapon.parryParticle.Emit(25);
-                Debug.Log("Parry");
+
             }
             else if (state == PlayerState.Block)
             {
-                Debug.Log("Block");
+
                 anim.AnimationPlay("blockHit", true);
                 health -= other.transform.root.gameObject.GetComponent<Enemy>().damageDealt / 2;
             }
             else
                 health -= other.transform.root.gameObject.GetComponent<Enemy>().damageDealt;
 
-            Debug.Log(health);
+
             gameUI.SetPlayerHealth(health/healthMax);
             if (health < 0)
             {

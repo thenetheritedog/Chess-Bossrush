@@ -72,10 +72,11 @@ public class Enemy : MonoBehaviour
             rb.linearVelocity += Physics.gravity * Time.deltaTime;
         }
         else if ((transform.position - player.transform.position).magnitude < distanceUntilHit *
-            (currentState != State.Run ? 1f : 2f) && !inRangeOfAttack)
+            (currentState != State.Run ? 1f : 2f) && !inRangeOfAttack && !rootAnimPlaying)
         {
             inRangeOfAttack = true;
             StartCoroutine(inRangeOfPlayer());
+            Debug.Log("We are in range and ready to attack");
         }
         else if (!rootAnimPlaying)
         {
@@ -107,6 +108,8 @@ public class Enemy : MonoBehaviour
         {
             rb.linearVelocity += agent.desiredVelocity.normalized * Time.deltaTime * speed;
             rb.linearVelocity -= rb.linearVelocity * Time.deltaTime * friction;
+            if (rb.linearVelocity.magnitude < 0.5f && currentState == State.Idle)
+                rb.linearVelocity = Vector3.zero;
             transform.forward = Vector3.MoveTowards(transform.forward, (player.transform.position - transform.position).normalized, 5f * Time.deltaTime);
             animator.SetFloat("speedZ", Vector3.Dot(rb.linearVelocity, transform.forward));
             animator.SetFloat("speedX", Vector3.Dot(rb.linearVelocity, transform.right));
@@ -127,6 +130,7 @@ public class Enemy : MonoBehaviour
     {
         rootAnimPlaying = false;
         animator.applyRootMotion = false;
+        
     }
     bool GroundCheck()
     {
@@ -164,8 +168,10 @@ public class Enemy : MonoBehaviour
         {
             case FighterPlayerManager.PlayerState.Idle:
             case FighterPlayerManager.PlayerState.SlowWalkUp:
-                if (currentState != State.Run)
+                if (currentState != State.Run && !inRangeOfAttack)
                     currentState = State.SlowlyWalkingUp;
+                else
+                    currentState = State.Idle;
                 break;
             case FighterPlayerManager.PlayerState.AuraFarmWalkHorizontal:
                 if (currentState != State.Run)
@@ -184,6 +190,8 @@ public class Enemy : MonoBehaviour
         switch (currentState)
         {
             case State.Idle:
+                whatIsTheNextPoint = transform.position;
+                MoveToPoint();
                 break;
             case State.MatchTheAura:
                 whatIsTheNextPoint = transform.position;
@@ -217,12 +225,18 @@ public class Enemy : MonoBehaviour
 
     IEnumerator inRangeOfPlayer()
     {
-        float ranTime = Random.Range(0.1f,1f);
+        float ranTime = Random.Range(0.3f,1f);
         if (currentState == State.Run)
             ranTime = 0f;
         yield return new WaitForSeconds(ranTime);
         if (inRangeOfAttack)
+        {
             currentState = State.Attacking;
+            animator.applyRootMotion = true;
+            rootAnimPlaying = true;
+            animator.SetBool("attacks", Random.Range(0,0.6f) > 0.5f ? true: false);
+            animator.Play("attack1");
+        }
         if (ranTime == 0f)
         {
             animator.Play("dashAttack");
