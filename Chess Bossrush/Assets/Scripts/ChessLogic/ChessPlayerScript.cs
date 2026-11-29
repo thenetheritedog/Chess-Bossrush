@@ -10,7 +10,7 @@ public class ChessPlayerScript : MonoBehaviour
     {
 
 
-        if (Physics.Raycast(Camera.main.ScreenPointToRay(mousePos), out RaycastHit hit, 5f))
+        if (Physics.Raycast(Camera.main.ScreenPointToRay(mousePos), out RaycastHit hit, 15f))
         {
             if (hit.collider.GetComponent<PieceLogic>() != null)
             {

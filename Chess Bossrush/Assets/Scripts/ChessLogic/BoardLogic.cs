@@ -9,13 +9,13 @@ using UnityEngine.UI;
 
 public class BoardLogic : MonoBehaviour
 {
-    public string enPassentFEN = " -";
+    public int enPassentPos = 0;
 
     public PieceLogic[] boardState = new PieceLogic[64];
 
     public King whiteKing;
     public King blackKing;
-    public bool blackTurn {get; private set;} = false;
+    public bool blackTurn = false;
 
     [SerializeField] GameObject litSquareInst;
     [SerializeField] GameObject upgradeShow;
@@ -45,7 +45,8 @@ public class BoardLogic : MonoBehaviour
 
     }
     public bool CheckIfValidMove(int xCord, int yCord, PieceLogic piece)
-    { 
+    {
+        
         upgradeShow.transform.position = upgradeShowDefaultPlace + Vector3.left * 10;
         if (piece != whiteKing)
             whiteKing.ResetKingPos();
@@ -96,6 +97,7 @@ public class BoardLogic : MonoBehaviour
             lightUp.GetComponent<Image>().color = Color.white;
             checkForLegalMoves = false;
         }
+
         return true;
         
         
@@ -111,6 +113,7 @@ public class BoardLogic : MonoBehaviour
 
     public void MovePiece(PieceLogic piece, Vector3 pos)
     {
+        
         Vector3 localPos = pos - transform.position;
         localPos.x = Mathf.Floor(localPos.x * 8 / 3);
         localPos.z = Mathf.Floor(localPos.z * 8 / 3);
@@ -202,7 +205,7 @@ public class BoardLogic : MonoBehaviour
         pieceUpg.GetComponent<Renderer>().material = material;
         upgradeShow.transform.position = upgradeShowDefaultPlace - Vector3.right * 10;
         blackTurn = !blackTurn;
-        enPassentFEN = " -";
+        //enPassentFEN = " -";
 
     }
     public static void RematchGame()
@@ -258,7 +261,7 @@ public class BoardLogic : MonoBehaviour
                 if (!rook2.hasMoved)
                     relayFEN += "q";
         }
-        relayFEN += enPassentFEN;
+        //relayFEN += enPassentFEN;
         relayFEN += $" {pawnlessAndNoTakingCount} {moveCount}";
         Debug.Log(relayFEN);
     }

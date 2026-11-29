@@ -54,6 +54,7 @@ public class Weapon : MonoBehaviour
     public void AttackBehavior()
     {
         StopAllCoroutines();
+        player.anim.animator.SetFloat("parryAmount", -0.2f);
         if (player.state == FighterPlayerManager.PlayerState.Running)
             player.anim.AnimationPlay("dashAttack", true);
         else if (player.state != FighterPlayerManager.PlayerState.Attack && !player.anim.rootAnimPlaying)

@@ -23,7 +23,7 @@ public class PieceLogic : MonoBehaviour
         yBase = (int)pos.y;
         yBase += 4;
         gameObject.name = gameObject.name[0].ToString();
-        if (GetComponent<Renderer>().material.color.r < 0.5f)
+        if (GetComponent<Renderer>().material.color.b < 0.5f)
         {
             black = true;
             gameObject.name = gameObject.name.ToLower();
@@ -57,7 +57,6 @@ public class PieceLogic : MonoBehaviour
 
     public virtual void UpdatePos(Vector3 pos)
     {
-        boardLogic.enPassentFEN = " -";
         boardLogic.boardState[xBase + yBase * 8] = null;
         xBase = (int)pos.x + 4;
         yBase = (int)pos.z + 4;
@@ -66,6 +65,10 @@ public class PieceLogic : MonoBehaviour
                 Destroy(boardLogic.boardState[xBase + yBase * 8].gameObject);
         boardLogic.boardState[xBase + yBase * 8] = this;
         transform.position = boardLogic.transform.GetChild(xBase + yBase * 8).position;
+        if (boardLogic.enPassentPos != 0)
+            if (boardLogic.boardState[boardLogic.enPassentPos].yBase != (int)Mathf.Floor(boardLogic.enPassentPos / 8))
+                boardLogic.boardState[boardLogic.enPassentPos] = null;
+        boardLogic.enPassentPos = 0;
     }
 
     public virtual bool CanCheck(int xMove, int yMove, bool oneAway, bool blackPiece)

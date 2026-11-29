@@ -14,8 +14,7 @@ public class Pawn : PieceLogic
         moveForward = black ? -1 : 1;
         base.UsePiece();
 
-        if (boardLogic.boardState[xBase + (yBase - moveForward) * 8] == this)
-            boardLogic.boardState[xBase + (yBase - moveForward) * 8] = null;
+
 
         
         for (int i = -1; i <= 1; i++)
@@ -46,7 +45,7 @@ public class Pawn : PieceLogic
         if (Mathf.Abs(yBaseOld - yBase) == 2)
         {
             boardLogic.boardState[xBase + (yBase - moveForward) * 8] = this;
-            boardLogic.enPassentFEN = $" {(char)(xBase + 97)}{yBase - moveForward + 1}";
+            boardLogic.enPassentPos = xBase + (yBase-moveForward) * 8;
         }
     }
     public override bool CanCheck(int xMove, int yMove, bool oneAway, bool blackPiece)

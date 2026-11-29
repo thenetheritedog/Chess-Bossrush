@@ -115,7 +115,7 @@ public class King : PieceLogic
 
         while (!hitValid && !(xPos > 7 || yPos > 7 || xPos < 0 || yPos < 0))
         {
-            if (pieces[xPos + yPos * 8] != null && pieces[xPos + yPos * 8] != this && pieces[xPos + yPos * 8].yBase == yPos)
+            if (pieces[xPos + yPos * 8] != null && pieces[xPos + yPos * 8] != this)
             {
                 hitValid = true;
                 pieceHit = pieces[xPos + yPos * 8];

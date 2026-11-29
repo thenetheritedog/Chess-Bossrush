@@ -20,6 +20,10 @@ public class AnimationManager : MonoBehaviour
     private void Update()
     {
         animator.SetBool("grounded",player.move.grounded);
+        if (!player.move.grounded)
+        {
+            RemoveRootMotion();
+        }
     }
     public void AnimationPlay(string animation, bool root = false)
     {
