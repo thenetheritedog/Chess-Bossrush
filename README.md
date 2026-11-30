@@ -6,9 +6,9 @@
 # About
 Chessboxing game where you fight more and more intense opponents. Fighting involves sekiro like mechanics
 # Current
-Has chess board finished (Hopefully), has a WIP title screen and a movement test scene where you can attack.
+Has chess board finished (Hopefully), has a WIP title screen and a movement test scene where you can fight an enemy.
 # Later
-Will add a chess bot and a enemy
+Will add a chess bot and more fighting mechanics like poise
 
 Will add progression
 
@@ -29,5 +29,6 @@ Any ideas that I have are too much
 Go to releases unzip and download the file. Once there execute the EXE file to play! Controls in main menu of game
 
 
-<img width="834" height="447" alt="1000049389" src="https://github.com/user-attachments/assets/a2c43956-14f6-44f6-a826-d59cf8d69a15" />
+<img width="1024" height="856" alt="image3" src="https://github.com/user-attachments/assets/6d02f785-56a8-476f-9f93-72c8464d84e3" />
+
 
