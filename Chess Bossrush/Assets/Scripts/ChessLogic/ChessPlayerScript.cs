@@ -6,6 +6,11 @@ public class ChessPlayerScript : MonoBehaviour
     [SerializeField] BoardLogic board;
     public Vector2 mousePos;
 
+
+    private void Start()
+    {
+        Application.targetFrameRate = 60;
+    }
     public void FindPiece()
     {
 

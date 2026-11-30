@@ -11,6 +11,10 @@ public class TitleScript : MonoBehaviour
     Button fightingTest;
     Button quit;
 
+    private void Start()
+    {
+        Application.targetFrameRate = 60;
+    }
     void OnEnable()
     {
         UnityEngine.Cursor.lockState = CursorLockMode.None;

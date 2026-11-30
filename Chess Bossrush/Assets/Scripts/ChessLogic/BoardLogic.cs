@@ -97,6 +97,8 @@ public class BoardLogic : MonoBehaviour
             lightUp.GetComponent<Image>().color = Color.white;
             checkForLegalMoves = false;
         }
+        else if (piece is King)
+            return false;
 
         return true;
         

@@ -57,6 +57,7 @@ public class King : PieceLogic
             return;
         if (boardLogic.boardState[yBase * 8] is Rook rook)
         {
+
             if (!rook.hasMoved)
             {
                 kingMovedX = 2;
