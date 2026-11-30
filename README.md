@@ -1,5 +1,5 @@
 # Chess Bossrush
-<img width="872" height="654" alt="image" src="https://github.com/user-attachments/assets/12093bfe-4eb4-47c8-8455-1dfc5415334d" />
+<img width="798" height="480" alt="image4" src="https://github.com/user-attachments/assets/4dcc76fa-1150-4da1-9866-ef5d23afa198" />
 <img width="1920" height="1080" alt="Title" src="https://github.com/user-attachments/assets/dfa033ae-9d94-4ae1-ab00-dbff3aed2842" />
 
 
