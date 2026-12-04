@@ -137,6 +137,7 @@ public class PlayerMovement : MonoBehaviour
         if (isHolding && acceleration != accelerationRun && !playerMan.anim.rootAnimPlaying)
         {
             playerMan.anim.AnimationPlay("dodge", true);
+            playerMan.anim.animator.SetFloat("speedZ", 3.6f);
             Vector3 lookDir = moveInput.y * Vector3.ProjectOnPlane(playerMan.cam.transform.forward, Vector3.up).normalized;
             lookDir += moveInput.x * Vector3.ProjectOnPlane(playerMan.cam.transform.right, Vector3.up).normalized;
             if (lookDir.magnitude == 0)
