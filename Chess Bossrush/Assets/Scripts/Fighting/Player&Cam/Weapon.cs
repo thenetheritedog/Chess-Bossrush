@@ -29,7 +29,7 @@ public class Weapon : MonoBehaviour
         {
             StopAllCoroutines();
             player.state = FighterPlayerManager.PlayerState.Parry;
-            player.anim.AnimationPlay("parry", true);
+            player.anim.AnimationPlay("parry", false);
             player.anim.animator.SetFloat("parryAmount", player.anim.animator.GetFloat("parryAmount") + 0.2f);
             player.anim.animator.SetBool("blocking", true);
         }

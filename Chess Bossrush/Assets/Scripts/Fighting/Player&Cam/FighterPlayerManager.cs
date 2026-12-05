@@ -67,6 +67,7 @@ public class FighterPlayerManager : MonoBehaviour
         }
         if (other.transform.root.gameObject.GetComponent<Enemy>() != null && state != PlayerState.Dodge)
         {
+            move.rb.linearVelocity += Vector3.Project(other.transform.position - transform.position, Vector3.up).normalized * 5;
             if (state == PlayerState.Parry)
             {
                 anim.animator.SetFloat("parryAmount", 0);
@@ -76,7 +77,7 @@ public class FighterPlayerManager : MonoBehaviour
             else if (state == PlayerState.Block)
             {
 
-                anim.AnimationPlay("blockHit", true);
+                anim.AnimationPlay("blockHit", false);
                 health -= other.transform.root.gameObject.GetComponent<Enemy>().damageDealt / 2;
             }
             else

@@ -6,13 +6,21 @@ using UnityEngine.SceneManagement;
 
 public class Enemy : MonoBehaviour
 {
+    [Header("BossAttackProperties")]
+
     public float damageDealt;
+    [SerializeField]
+    [Range(0f,1f)]
+        float biasToCurrentState;
+
+    [Header("BossMovement")]
 
     [SerializeField] float healthMax;
     [SerializeField] float speedWalk;
     [SerializeField] float speedRun;
     [SerializeField] float friction;
     [SerializeField] float distanceUntilHit;
+
     [SerializeField] Collider hitBox;
     [SerializeField] LayerMask defaultMask;
 
@@ -23,10 +31,14 @@ public class Enemy : MonoBehaviour
 
     float health;
     float speed;
+    [SerializeField] float ranAction = 0f;
+
 
     bool rootAnimPlaying;
     bool grounded;
     bool inRangeOfAttack;
+    [SerializeField] bool willingToChange = true;
+    
 
     Vector3 whatIsTheNextPoint;
 
@@ -75,8 +87,8 @@ public class Enemy : MonoBehaviour
             (currentState != State.Run ? 1f : 2f) && !inRangeOfAttack && !rootAnimPlaying)
         {
             inRangeOfAttack = true;
-            StartCoroutine(inRangeOfPlayer());
-            Debug.Log("We are in range and ready to attack");
+            if (currentState == State.Run && 0.5f < Random.Range(0f, 1f))
+                currentState = State.DashAttacking;
         }
         else if (!rootAnimPlaying)
         {
@@ -84,16 +96,18 @@ public class Enemy : MonoBehaviour
             if (currentState != State.Block)
                 animator.SetBool("blocking", false);
         }
+        else
+            inRangeOfAttack = false;
 
         UsingStates();
 
     }
 
-    void AttackPlayer()
+    void AttackPlayer(string attackUsing)
     {
         if (!rootAnimPlaying)
         {
-            animator.Play("attack1", 0);
+            animator.Play(attackUsing, 0);
             animator.applyRootMotion = true;
             rootAnimPlaying = true;
         }
@@ -130,7 +144,7 @@ public class Enemy : MonoBehaviour
     {
         rootAnimPlaying = false;
         animator.applyRootMotion = false;
-        
+
     }
     bool GroundCheck()
     {
@@ -149,13 +163,14 @@ public class Enemy : MonoBehaviour
     {
         if (other.GetComponent<Weapon>() != null)
         {
-            health -= currentState != State.Block ? other.GetComponent<Weapon>().damageDealt: other.GetComponent<Weapon>().damageDealt/4;
-            player.gameUI.SetEnemyHealth(health/healthMax);
+            health -= currentState != State.Block ? other.GetComponent<Weapon>().damageDealt : other.GetComponent<Weapon>().damageDealt / 4;
+            player.gameUI.SetEnemyHealth(health / healthMax);
+            rb.linearVelocity += Vector3.Project(player.transform.position - transform.position, Vector3.up).normalized * 5;
             if (health < 0)
             {
                 animator.Play("death");
-                rootAnimPlaying=true;
-                animator.applyRootMotion=true;
+                rootAnimPlaying = true;
+                animator.applyRootMotion = true;
                 StartCoroutine(player.GoBackToMenu());
             }
         }
@@ -164,25 +179,58 @@ public class Enemy : MonoBehaviour
 
     protected virtual void SwitchStates()
     {
+
+        State state = currentState;
+        bool mayChange = false;
+        float biasToThisState = 0f;
+        if (state == State.MatchTheAura || rootAnimPlaying)
+            biasToThisState = 1000f;
         switch (player.state)
         {
             case FighterPlayerManager.PlayerState.Idle:
             case FighterPlayerManager.PlayerState.SlowWalkUp:
-                if (currentState != State.Run && !inRangeOfAttack)
-                    currentState = State.SlowlyWalkingUp;
-                else
-                    currentState = State.Idle;
+                if (state != State.Run && !inRangeOfAttack)
+                    state = ranAction < .2f ? State.Idle : State.SlowlyWalkingUp;
+                else if (!inRangeOfAttack)
+                    state = State.Idle;
+                mayChange = true;
                 break;
             case FighterPlayerManager.PlayerState.AuraFarmWalkHorizontal:
-                if (currentState != State.Run)
-                    currentState = State.MatchTheAura;
+                if (state != State.Run && !inRangeOfAttack)
+                    state = State.MatchTheAura;
+                biasToThisState = 0.5f;
+                mayChange = true;
                 break;
             case FighterPlayerManager.PlayerState.Attack:
-                currentState = State.Block;
+                if ((player.transform.position - transform.position).magnitude < 1)
+                    state = State.Block;
+                else
+                {
+                    state = State.Run;
+                    if (inRangeOfAttack)
+                        currentState = State.DashAttacking;
+                }
                 break;
             default:
-                currentState = State.Run;
+                state = State.Run;
+                if (inRangeOfAttack)
+                    currentState = State.DashAttacking;
                 break;
+        }
+        if (mayChange && inRangeOfAttack)
+        {
+            state = State.Attacking;
+            biasToThisState = -0.1f;
+        }
+        if (rootAnimPlaying)
+            currentState = state;
+        if (willingToChange)
+        {
+            float willChange = Random.Range(biasToThisState, 1f);
+            if (willChange > biasToCurrentState)
+                currentState = state;
+
+            StartCoroutine(RandomizeAction());
         }
     }
     protected virtual void UsingStates()
@@ -204,10 +252,6 @@ public class Enemy : MonoBehaviour
                 speed = speedWalk;
                 MoveToPoint();
                 break;
-            case State.Attacking:
-                whatIsTheNextPoint = player.transform.position;
-                AttackPlayer();
-                break;
             case State.Run:
                 whatIsTheNextPoint = player.transform.position;
                 speed = speedRun;
@@ -220,30 +264,32 @@ public class Enemy : MonoBehaviour
                 whatIsTheNextPoint = transform.position;
                 MoveToPoint();
                 break;
+            default:
+                DoingAttackingStates();
+                break;
         }
     }
 
-    IEnumerator inRangeOfPlayer()
+    protected virtual void DoingAttackingStates()
     {
-        float ranTime = Random.Range(0.3f,1f);
-        if (currentState == State.Run)
-            ranTime = 0f;
-        yield return new WaitForSeconds(ranTime);
-        if (inRangeOfAttack)
+        switch (currentState)
         {
-            currentState = State.Attacking;
-            animator.applyRootMotion = true;
-            rootAnimPlaying = true;
-            animator.SetBool("attacks", Random.Range(0,0.6f) > 0.5f ? true: false);
-            animator.Play("attack1");
+            case State.Attacking:
+                AttackPlayer("attack1");
+                break;
+            case State.DashAttacking:
+                AttackPlayer("dashAttack");
+                break;
         }
-        if (ranTime == 0f)
-        {
-            animator.Play("dashAttack");
-            animator.applyRootMotion = true;
-            rootAnimPlaying = true;
-        }
-        inRangeOfAttack = false;
+            
     }
     
+    IEnumerator RandomizeAction()
+    {
+        willingToChange = false;
+        yield return new WaitForSeconds(0.1f);
+        willingToChange = true;
+        if (biasToCurrentState < Random.Range(0f, 1f))
+            ranAction = Random.Range(0f,1f);
+    }
 }

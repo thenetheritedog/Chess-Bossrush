@@ -13,7 +13,7 @@ public class PlayerMovement : MonoBehaviour
 
     FighterPlayerManager playerMan;
     CameraManager cam;
-    Rigidbody rb;
+    public Rigidbody rb { get; private set; }
 
     GameObject playerModel;
 
@@ -48,6 +48,8 @@ public class PlayerMovement : MonoBehaviour
     {
         Vector3 dirOfPlayerInput = moveInput.y * playerMan.cam.transform.forward;
         dirOfPlayerInput += moveInput.x * playerMan.cam.transform.right;
+        if (playerMan.anim.animator.GetBool("blocking") == true)
+            dirOfPlayerInput = Vector3.zero;
         Vector3 vel = rb.linearVelocity;
         if (grounded)
         {
