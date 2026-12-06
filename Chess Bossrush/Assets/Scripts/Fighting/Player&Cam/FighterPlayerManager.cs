@@ -1,5 +1,8 @@
 using System.Collections;
+using Unity.VisualScripting;
 using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
 
 public class FighterPlayerManager : MonoBehaviour
@@ -13,25 +16,19 @@ public class FighterPlayerManager : MonoBehaviour
 
     public InGameUI gameUI;
 
+    [SerializeField] AudioClip parry;
+    [SerializeField] AudioClip block;
+    [SerializeField] AudioClip hit;
 
     [SerializeField] float healthMax;
+    [SerializeField] float poiseMax;
 
-    
+    [SerializeField] Volume overTheTop;
 
     float health;
+    float poise = 0;
 
-    public enum PlayerState
-    {
-        Idle,
-        SlowWalkUp,
-        AuraFarmWalkHorizontal,
-        Running,
-        Attack,
-        Dodge,
-        Parry,
-        Block
-    }
-    
+    bool poiseRecover = true;
 
     public PlayerState state;
     void Awake()
@@ -42,8 +39,21 @@ public class FighterPlayerManager : MonoBehaviour
         move = GetComponent<PlayerMovement>();
         anim = GetComponent<AnimationManager>();
         health = healthMax;
+        StartCoroutine(OverTheTopEffects());
     }
 
+    private void Update()
+    {
+        if (Time.timeScale == 0.1f)
+            overTheTop.weight += Time.deltaTime * 5;
+        else
+            overTheTop.weight -= Time.deltaTime * 5;
+        overTheTop.weight = Mathf.Clamp01(overTheTop.weight);
+        if (poiseRecover)
+            poise -= 4f * Time.deltaTime;
+        poise = Mathf.Max(poise,0);
+        gameUI.SetPlayerPoise(poise / poiseMax);
+    }
 
     public void TurnOnCollider()
     {
@@ -67,28 +77,53 @@ public class FighterPlayerManager : MonoBehaviour
         }
         if (other.transform.root.gameObject.GetComponent<Enemy>() != null && state != PlayerState.Dodge)
         {
-            move.rb.linearVelocity += Vector3.Project(other.transform.position - transform.position, Vector3.up).normalized * 5;
+            Enemy enemy = other.transform.root.gameObject.GetComponent<Enemy>();
+            move.rb.linearVelocity = Vector3.Project(other.transform.position - transform.position, Vector3.up).normalized * 5;
             if (state == PlayerState.Parry)
             {
                 anim.animator.SetFloat("parryAmount", 0);
+                AudioClipTemp.PlayAudio(parry, transform.position);
                 weapon.parryParticle.Emit(25);
+                weapon.parryParticle2.Emit(1);
+                poise += enemy.poiseDealt / 3;
+                enemy.poise += enemy.poiseDealt / 3;
+                poise = Mathf.Clamp(poise, 0, poiseMax);
+
 
             }
             else if (state == PlayerState.Block)
             {
-
                 anim.AnimationPlay("blockHit", false);
-                health -= other.transform.root.gameObject.GetComponent<Enemy>().damageDealt / 2;
+                AudioClipTemp.PlayAudio(block, transform.position);
+                health -= enemy.damageDealt / 2;
+                poise += enemy.poiseDealt / 2;
             }
             else
-                health -= other.transform.root.gameObject.GetComponent<Enemy>().damageDealt;
+            {
+                AudioClipTemp.PlayAudio(hit,transform.position);
+                health -= enemy.damageDealt;
+                poise += enemy.poiseDealt;
+                state = PlayerState.Hurt;
+                anim.AnimationPlay("hit", true);
+            }
 
+            gameUI.SetPlayerHealth(health / healthMax);
+            StartCoroutine(PoiseGoDown());
+            
 
-            gameUI.SetPlayerHealth(health/healthMax);
             if (health < 0)
             {
+                if (state == PlayerState.Dead)
+                    return;
                 anim.AnimationPlay("death", true);
                 StartCoroutine(GoBackToMenu());
+                state = PlayerState.Dead; 
+            }
+            else if (poise > poiseMax)
+            {
+                anim.AnimationPlay("stagger", true);
+                state = PlayerState.PoiseBroken;
+                poise = 0;
             }
         }
     }
@@ -99,4 +134,34 @@ public class FighterPlayerManager : MonoBehaviour
         yield return new WaitForSeconds(14f);
         SceneManager.LoadScene(0);
     }
+
+    IEnumerator PoiseGoDown()
+    {
+        poiseRecover = false;
+        yield return new WaitForSeconds(1f);
+        poiseRecover = true;
+    }
+
+    public static IEnumerator OverTheTopEffects()
+    {
+        Time.timeScale = 0.1f;
+        yield return new WaitForSecondsRealtime(0.05f);
+        Time.timeScale = 1f;
+
+    }
+
+}
+public enum PlayerState
+{
+    Idle,
+    SlowWalkUp,
+    AuraFarmWalkHorizontal,
+    Running,
+    Attack,
+    Dodge,
+    Parry,
+    Block,
+    PoiseBroken,
+    Dead,
+    Hurt
 }

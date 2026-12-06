@@ -143,8 +143,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8fad24b67d4a6e64ba809547bdad5d63, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  damageDealt: 5
   healthMax: 50
+  poiseMax: 20
+  poiseRecoverRate: 6
+  poiseRecoverSpeed: 0.4
+  damageDealt: 4
+  poiseDealt: 2
+  biasToCurrentState: 0.656
   speedWalk: 15
   speedRun: 35
   friction: 8
@@ -153,6 +158,9 @@ MonoBehaviour:
   defaultMask:
     serializedVersion: 2
     m_Bits: 1
+  poise: 0
+  ranAction: 0
+  willingToChange: 1
   currentState: 0
 --- !u!1 &2515292977148632616
 GameObject:
@@ -256,9 +264,9 @@ BoxCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 0
+  m_IsTrigger: 1
   m_ProvidesContacts: 0
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 3
   m_Size: {x: 1, y: 1, z: 1}
   m_Center: {x: 0, y: 0, z: 0}

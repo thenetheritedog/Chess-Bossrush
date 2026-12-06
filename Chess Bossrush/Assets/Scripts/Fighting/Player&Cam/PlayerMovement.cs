@@ -46,6 +46,7 @@ public class PlayerMovement : MonoBehaviour
 
     void Movement()
     {
+        PlayerState state = playerMan.state;
         Vector3 dirOfPlayerInput = moveInput.y * playerMan.cam.transform.forward;
         dirOfPlayerInput += moveInput.x * playerMan.cam.transform.right;
         if (playerMan.anim.animator.GetBool("blocking") == true)
@@ -76,25 +77,28 @@ public class PlayerMovement : MonoBehaviour
             {
                 
                 if (acceleration == accelerationRun)
-                    playerMan.state = FighterPlayerManager.PlayerState.Running;
+                    state = PlayerState.Running;
             }
             playerMan.anim.animator.SetFloat("speedZ", Vector3.Dot(vel,transform.forward));
             playerMan.anim.animator.SetFloat("speedX", Vector3.Dot(vel, transform.right));
-        }
+			if (Mathf.Abs(moveInput.y) < 0.25f && acceleration <= accelerationWalk && playerMan.cam.lockingOn)
+				state = PlayerState.AuraFarmWalkHorizontal;
+			else if (acceleration <= accelerationWalk)
+				state = PlayerState.SlowWalkUp;
+			if (moveInput.magnitude == 0)
+				state = PlayerState.Idle;
+            if (!playerMan.anim.animator.GetBool("blocking"))
+                playerMan.state = state;
+		}
         else
         {
             vel += Physics.gravity * Time.deltaTime;
             playerMan.anim.animator.SetFloat("yVel", vel.y);
         }
         rb.linearVelocity = vel;
-        if (Mathf.Abs(moveInput.y) < 0.25f && acceleration <= accelerationWalk && playerMan.cam.lockingOn)
-            playerMan.state = FighterPlayerManager.PlayerState.AuraFarmWalkHorizontal;
-        else if (acceleration <= accelerationWalk)
-            playerMan.state = FighterPlayerManager.PlayerState.SlowWalkUp;
-        if (moveInput.magnitude == 0)
-            playerMan.state = FighterPlayerManager.PlayerState.Idle;
+        
 
-        if (!playerMan.cam.lockingOn || playerMan.state == FighterPlayerManager.PlayerState.Running || playerMan.anim.rootAnimPlaying)
+        if (!playerMan.cam.lockingOn || playerMan.state == PlayerState.Running || playerMan.anim.rootAnimPlaying)
         {
             playerMan.anim.animator.SetFloat("speedZ", vel.magnitude);
             playerMan.anim.animator.SetFloat("speedX", 0);
@@ -131,6 +135,7 @@ public class PlayerMovement : MonoBehaviour
         {
             rb.linearVelocity += Vector3.up * 5f;
             grounded = false;
+            FighterPlayerManager.OverTheTopEffects();
         }
     }
 
@@ -145,7 +150,7 @@ public class PlayerMovement : MonoBehaviour
             if (lookDir.magnitude == 0)
                 lookDir = transform.forward;
             transform.forward = lookDir;
-            playerMan.state = FighterPlayerManager.PlayerState.Dodge;
+            playerMan.state = PlayerState.Dodge;
         }
         acceleration = isHolding ? accelerationRun : accelerationWalk;
         

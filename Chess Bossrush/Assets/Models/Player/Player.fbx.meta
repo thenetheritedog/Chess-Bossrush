@@ -583,14 +583,14 @@ ModelImporter:
       bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
       curves: []
       events:
-      - time: 0.33333334
+      - time: 0.4472574
         functionName: TurnOnCollider
         data: 
         objectReferenceParameter: {fileID: 7224786236282284686, guid: fbb9e63f10d88c04983a72809f43dc3b, type: 3}
         floatParameter: 0
         intParameter: 0
         messageOptions: 0
-      - time: 0.4384522
+      - time: 0.636237
         functionName: TurnOffCollider
         data: 
         objectReferenceParameter: {fileID: 7224786236282284686, guid: fbb9e63f10d88c04983a72809f43dc3b, type: 3}

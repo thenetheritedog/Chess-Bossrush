@@ -29,7 +29,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4599128119964149955}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: 1, z: -0, w: 0.00000026822087}
+  m_LocalRotation: {x: 0, y: 1, z: 0, w: 0}
   m_LocalPosition: {x: -0.15407577, y: 0, z: 4.8063035}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -71,8 +71,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ea6f372a7e64c554096aabffaed38722, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  damageDealt: 4
   healthMax: 120
+  poiseMax: 5
+  poiseRecoverRate: 1
+  poiseRecoverSpeed: 6
+  damageDealt: 4
+  poiseDealt: 6
+  biasToCurrentState: 0.96
   speedWalk: 20
   speedRun: 65
   friction: 8
@@ -81,6 +86,9 @@ MonoBehaviour:
   defaultMask:
     serializedVersion: 2
     m_Bits: 1
+  poise: 0
+  ranAction: 0
+  willingToChange: 1
   currentState: 0
 --- !u!195 &935478160994886542
 NavMeshAgent:

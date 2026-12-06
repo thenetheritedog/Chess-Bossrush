@@ -45,6 +45,11 @@ public class CameraManager : MonoBehaviour
         transform.position = Vector3.Lerp(transform.position, player.transform.position + Vector3.up * 1.5f, 15f * Time.deltaTime);
         if (lockingOn && lockOnTarget != null)
             transform.forward = lockOnTarget.transform.position - transform.position + 1.5f * Vector3.up;
+        if (Time.timeScale == 0.1f)
+        {
+            transform.forward += transform.right * Mathf.Sin(100 * Time.time)/100;
+            transform.forward += transform.up * Mathf.Cos(100 * Time.time + 3f)/100;
+        }
     }
     public void MoveCamera(Vector2 moved)
     {
@@ -87,4 +92,5 @@ public class CameraManager : MonoBehaviour
         else
             lockingOn = true;
     }
+
 }
