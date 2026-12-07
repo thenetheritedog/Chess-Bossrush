@@ -27,6 +27,7 @@ public class AnimationManager : MonoBehaviour
     }
     public void AnimationPlay(string animation, bool root = false)
     {
+        player.TurnOffCollider();
         animator.Play(animation);
         rootAnimPlaying = root;
         animator.applyRootMotion = root;

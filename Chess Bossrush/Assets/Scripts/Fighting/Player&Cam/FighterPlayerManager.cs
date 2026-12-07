@@ -39,7 +39,6 @@ public class FighterPlayerManager : MonoBehaviour
         move = GetComponent<PlayerMovement>();
         anim = GetComponent<AnimationManager>();
         health = healthMax;
-        StartCoroutine(OverTheTopEffects());
     }
 
     private void Update()
@@ -51,7 +50,7 @@ public class FighterPlayerManager : MonoBehaviour
         overTheTop.weight = Mathf.Clamp01(overTheTop.weight);
         if (poiseRecover)
             poise -= 4f * Time.deltaTime;
-        poise = Mathf.Max(poise,0);
+        poise = Mathf.Clamp(poise,0,poiseMax);
         gameUI.SetPlayerPoise(poise / poiseMax);
     }
 
@@ -81,7 +80,8 @@ public class FighterPlayerManager : MonoBehaviour
             move.rb.linearVelocity = Vector3.Project(other.transform.position - transform.position, Vector3.up).normalized * 5;
             if (state == PlayerState.Parry)
             {
-                anim.animator.SetFloat("parryAmount", 0);
+                anim.animator.SetFloat("parryAmount", -.2f);
+                StartCoroutine(OverTheTopEffects());
                 AudioClipTemp.PlayAudio(parry, transform.position);
                 weapon.parryParticle.Emit(25);
                 weapon.parryParticle2.Emit(1);

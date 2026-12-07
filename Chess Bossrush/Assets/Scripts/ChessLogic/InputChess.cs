@@ -18,7 +18,7 @@ public class InputChess : MonoBehaviour
     public void OnPoint(InputValue inputVal)
     {
         player.mousePos = inputVal.Get<Vector2>();
-
+        player.MovePiece(inputVal.Get<Vector2>());
     }
 
     public void OnClick(InputValue inputVal)

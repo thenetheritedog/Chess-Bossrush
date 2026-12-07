@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 8660721344591477870}
   - component: {fileID: 4315813852874107044}
   - component: {fileID: 3568443930786432331}
+  - component: {fileID: 8211579814119650687}
   m_Layer: 5
   m_Name: LegalMoveInst
   m_TagString: Untagged
@@ -75,3 +76,24 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!65 &8211579814119650687
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 482668338719255904}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.3333333, y: 0.33333334, z: 0.1}
+  m_Center: {x: 0, y: 0, z: 0}

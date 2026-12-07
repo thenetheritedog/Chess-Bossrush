@@ -1,4 +1,5 @@
 ﻿using System.Collections;
+
 using UnityEngine;
 
 public class AudioClipTemp : MonoBehaviour
@@ -11,7 +12,7 @@ public class AudioClipTemp : MonoBehaviour
     }
     public static void PlayAudio(AudioClip audio, Vector3 playAtPoint)
     {
-        GameObject audioPlayerOneShot = new GameObject("TempAudio");
+        GameObject audioPlayerOneShot = new GameObject($"TempAudio-{audio.name}-{System.Guid.NewGuid().ToString()}");
         AudioClipTemp audioClipTemp = audioPlayerOneShot.AddComponent<AudioClipTemp>();
         AudioSource audioSourceTemp = audioPlayerOneShot.AddComponent<AudioSource>();
 

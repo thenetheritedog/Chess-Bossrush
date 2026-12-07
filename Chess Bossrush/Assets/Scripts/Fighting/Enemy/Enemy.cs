@@ -1,5 +1,6 @@
 using System.Collections;
 using Unity.VisualScripting;
+using UnityEditor.SearchService;
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.InputSystem.Android;
@@ -17,7 +18,7 @@ public class Enemy : MonoBehaviour
     public float poiseDealt;
     [SerializeField]
     [Range(0f,1f)]
-        float biasToCurrentState;
+        protected float biasToCurrentState;
 
     [Header("BossMovement")]
 
@@ -42,28 +43,30 @@ public class Enemy : MonoBehaviour
     protected NavMeshAgent agent;
     protected Rigidbody rb;
 
-    float health;
+    protected float health;
     public float poise;
-    float speed;
-    [SerializeField] float ranAction = 0f;
+    protected float speed;
+    protected float ranAction = 0f;
+    protected float distanceToPlayer;
+    protected float biasToThisState;
 
 
-    bool rootAnimPlaying;
+    protected bool rootAnimPlaying;
     bool grounded;
-    bool inRangeOfAttack;
+    protected bool inRangeOfAttack;
     bool poiseRecover = true;
-    [SerializeField] bool willingToChange = true;
+    protected bool willingToChange = true;
     
 
-    Vector3 whatIsTheNextPoint;
-    Vector3 lookAtTarget;
+    protected Vector3 whatIsTheNextPoint;
+    protected Vector3 lookAtTarget;
 
     RaycastHit groundHit;
 
 
     
 
-    public State currentState;
+    public EnemyBaseState currentState;
     void Start()
     {
         rb = GetComponent<Rigidbody>();
@@ -83,12 +86,15 @@ public class Enemy : MonoBehaviour
         grounded = GroundCheck();
 
         agent.nextPosition = transform.position;
-        lookAtTarget = transform.position- player.transform.position;
-        if (currentState == State.Dead)
+        lookAtTarget = transform.position - player.transform.position;
+
+        distanceToPlayer = lookAtTarget.magnitude;
+
+        if (currentState == EnemyBaseState.Dead)
             return;
         
         if ((transform.position - player.transform.position).magnitude >= distanceUntilHit *
-            (currentState != State.Run || currentState != State.DashAttacking ? 1f : 2f))
+            (currentState != EnemyBaseState.Run || currentState != EnemyBaseState.DashAttacking ? 1f : 2f))
             inRangeOfAttack = false;
 
         if (!agent.pathPending)
@@ -99,17 +105,17 @@ public class Enemy : MonoBehaviour
         {
             rb.linearVelocity += Physics.gravity * Time.deltaTime;
         }
-        else if ((transform.position - player.transform.position).magnitude < distanceUntilHit *
-            (currentState != State.Run ? 1f : 2f) && !inRangeOfAttack && !rootAnimPlaying)
+        else if (distanceToPlayer < distanceUntilHit *
+            (currentState != EnemyBaseState.Run ? 1f : 2f) && !inRangeOfAttack && !rootAnimPlaying)
         {
             inRangeOfAttack = true;
-            if (currentState == State.Run && 0.5f < Random.Range(0f, 1f))
-                currentState = State.DashAttacking;
+            if (currentState == EnemyBaseState.Run && 0.5f < Random.Range(0f, 1f))
+                currentState = EnemyBaseState.DashAttacking;
         }
         else
         {
             SwitchStates();
-            if (currentState != State.Block)
+            if (currentState != EnemyBaseState.Block)
                 animator.SetBool("blocking", false);
         }
             
@@ -120,16 +126,14 @@ public class Enemy : MonoBehaviour
 
     private void Update()
     {
-
         if (poiseRecover)
             poise -= poiseRecoverRate * Time.deltaTime * health/healthMax;
         poise = Mathf.Max(0, poise);
-        if (currentState == State.Dead)
+        if (currentState == EnemyBaseState.Dead)
             poise = poiseMax;
         if (poise > poiseMax)
         {
             AnimationPlay("stagger",true);
-            StartCoroutine(FighterPlayerManager.OverTheTopEffects());
             poise = 0f;
         }
         player.gameUI.SetEnemyPoise(poise / poiseMax);
@@ -151,9 +155,9 @@ public class Enemy : MonoBehaviour
         {
             rb.linearVelocity += agent.desiredVelocity.normalized * Time.deltaTime * speed;
             rb.linearVelocity -= rb.linearVelocity * Time.deltaTime * friction;
-            if (rb.linearVelocity.magnitude < 0.5f && currentState == State.Idle)
+            if (rb.linearVelocity.magnitude < 0.5f && currentState == EnemyBaseState.Idle)
                 rb.linearVelocity = Vector3.zero;
-            transform.forward = Vector3.MoveTowards(transform.forward, lookAtTarget.normalized, 5f * Time.deltaTime);
+            transform.forward = Vector3.RotateTowards(transform.forward, lookAtTarget.normalized, 5f * Time.deltaTime, 1);
             animator.SetFloat("speedZ", Vector3.Dot(rb.linearVelocity, transform.forward));
             animator.SetFloat("speedX", Vector3.Dot(rb.linearVelocity, transform.right));
         }
@@ -192,58 +196,61 @@ public class Enemy : MonoBehaviour
     protected virtual void SwitchStates()
     {
 
-        State state = currentState;
+        EnemyBaseState state = OverrideStateSwitch();
         bool mayChange = false;
-        float biasToThisState = 0f;
-        if (state == State.MatchTheAura || rootAnimPlaying)
+        biasToThisState = 0f;
+        if (state == EnemyBaseState.MatchTheAura || rootAnimPlaying)
             biasToThisState = 1f;
-        switch (player.state)
+        if (state != EnemyBaseState.Overidden)
         {
-            case PlayerState.Idle:
-            case PlayerState.SlowWalkUp:
-                if (state != State.Run && !inRangeOfAttack)
-                    state = ranAction < .2f ? State.Idle : State.SlowlyWalkingUp;
-                else if (!inRangeOfAttack)
-                    state = State.Idle;
-                mayChange = true;
-                break;
-            case PlayerState.AuraFarmWalkHorizontal:
-                if (state != State.Run && !inRangeOfAttack)
-                    state = State.MatchTheAura;
-                biasToThisState = 0.5f;
-                mayChange = true;
-                break;
-            case PlayerState.Attack:
-                if ((player.transform.position - transform.position).magnitude < 1)
-                    state = State.Block;
-                else if (!inRangeOfAttack || state == State.Run)
-                {
-                    state = State.Run;
+            switch (player.state)
+            {
+                case PlayerState.Idle:
+                case PlayerState.SlowWalkUp:
+                    if (state != EnemyBaseState.Run && !inRangeOfAttack)
+                        state = ranAction < .2f ? EnemyBaseState.Idle : EnemyBaseState.SlowlyWalkingUp;
+                    else if (!inRangeOfAttack)
+                        state = EnemyBaseState.Idle;
+                    mayChange = true;
+                    break;
+                case PlayerState.AuraFarmWalkHorizontal:
+                    if (state != EnemyBaseState.Run && !inRangeOfAttack)
+                        state = EnemyBaseState.MatchTheAura;
+                    biasToThisState = 0.5f;
+                    mayChange = true;
+                    break;
+                case PlayerState.Attack:
+                    if ((player.transform.position - transform.position).magnitude < 1)
+                        state = EnemyBaseState.Block;
+                    else if (!inRangeOfAttack || state == EnemyBaseState.Run)
+                    {
+                        state = EnemyBaseState.Run;
+                        if (inRangeOfAttack)
+                            currentState = EnemyBaseState.DashAttacking;
+                    }
+                    break;
+                case PlayerState.Dead:
+                    state = EnemyBaseState.DisrespectTheDead;
+                    currentState = state;
+                    break;
+                case PlayerState.PoiseBroken:
+                case PlayerState.Hurt:
                     if (inRangeOfAttack)
-                        currentState = State.DashAttacking;
-                }
-                break;
-            case PlayerState.Dead:
-                state = State.DisrespectTheDead;
-                currentState = state;
-                break;
-            case PlayerState.PoiseBroken:
-            case PlayerState.Hurt:
-                if (inRangeOfAttack)
-                    state = State.Attacking;
-                else
-                    state = State.Run;
-                biasToThisState = 1f;
-                break;
-            default:
-                state = State.Run;
-                if (inRangeOfAttack)
-                    currentState = State.DashAttacking;
-                break;
+                        state = EnemyBaseState.Attacking;
+                    else
+                        state = EnemyBaseState.Run;
+                    biasToThisState = 1f;
+                    break;
+                default:
+                    state = EnemyBaseState.Run;
+                    if (inRangeOfAttack && state == EnemyBaseState.Run)
+                        currentState = EnemyBaseState.DashAttacking;
+                    break;
+            }
         }
         if (mayChange && inRangeOfAttack)
         {
-            state = State.Attacking;
+            state = EnemyBaseState.Attacking;
             biasToThisState = -0.1f;
         }
         if (rootAnimPlaying)
@@ -253,62 +260,70 @@ public class Enemy : MonoBehaviour
             float willChange = Random.Range(biasToThisState, 1f);
             if (willChange > biasToCurrentState)
                 currentState = state;
-            animator.SetBool("attacks", currentState == State.Attacking);
+            animator.SetBool("attacks", currentState == EnemyBaseState.Attacking);
             StartCoroutine(RandomizeAction());
         }
+    }
+
+    protected virtual EnemyBaseState OverrideStateSwitch()
+    {
+        return currentState;
     }
     protected virtual void UsingStates()
     {
         lookAtTarget = player.transform.position - transform.position;
         switch (currentState)
         {
-            case State.Idle:
+            case EnemyBaseState.Idle:
                 whatIsTheNextPoint = transform.position;
                 MoveToPoint();
                 break;
-            case State.MatchTheAura:
+            case EnemyBaseState.MatchTheAura:
                 whatIsTheNextPoint = transform.position;
                 whatIsTheNextPoint -= player.GetComponent<Rigidbody>().linearVelocity;
                 speed = speedWalk;
                 MoveToPoint();
                 break;
-            case State.SlowlyWalkingUp:
+            case EnemyBaseState.SlowlyWalkingUp:
                 whatIsTheNextPoint = player.transform.position;
-                speed = speedWalk;
+                if (Vector3.Angle(lookAtTarget, transform.forward) > 90)
+                    whatIsTheNextPoint = transform.position + transform.forward;
                 MoveToPoint();
                 break;
-            case State.Run:
+            case EnemyBaseState.Run:
                 whatIsTheNextPoint = player.transform.position;
+                if (Vector3.Angle(lookAtTarget, transform.forward) > 90)
+                    whatIsTheNextPoint = transform.position + transform.forward;
                 speed = speedRun;
                 MoveToPoint();
                 break;
-            case State.Block:
+            case EnemyBaseState.Block:
                 animator.SetBool("blocking", true);
                 if (!rootAnimPlaying)
                     AnimationPlay("block");
                 whatIsTheNextPoint = transform.position;
                 MoveToPoint();
                 break;
-            case State.DisrespectTheDead:
+            case EnemyBaseState.DisrespectTheDead:
                 speed = speedWalk/2;
                 whatIsTheNextPoint = transform.position - player.transform.position;
                 lookAtTarget *= -2;
                 MoveToPoint();
                 break;
             default:
-                DoingAttackingStates();
+                DoingOverrideStates();
                 break;
         }
     }
 
-    protected virtual void DoingAttackingStates()
+    protected virtual void DoingOverrideStates()
     {
         switch (currentState)
         {
-            case State.Attacking:
+            case EnemyBaseState.Attacking:
                 AttackPlayer("attack1");
                 break;
-            case State.DashAttacking:
+            case EnemyBaseState.DashAttacking:
                 AttackPlayer("dashAttack");
                 break;
         }
@@ -324,14 +339,14 @@ public class Enemy : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
-        if (currentState == State.Dead)
+        if (currentState == EnemyBaseState.Dead)
             return;
         if (other.GetComponent<Weapon>() != null)
         {
             Weapon weapon = other.GetComponent<Weapon>();
-            health -= currentState != State.Block ? weapon.damageDealt : weapon.damageDealt / 4;
-            poise += currentState != State.Block ? weapon.poiseDealt : weapon.poiseDealt / 2;
-            if (currentState == State.Block)
+            health -= currentState != EnemyBaseState.Block ? weapon.damageDealt : weapon.damageDealt / 4;
+            poise += currentState != EnemyBaseState.Block ? weapon.poiseDealt : weapon.poiseDealt / 2;
+            if (currentState == EnemyBaseState.Block)
                 AudioClipTemp.PlayAudio(block,transform.position);
             player.gameUI.SetEnemyHealth(health / healthMax);
 
@@ -339,15 +354,15 @@ public class Enemy : MonoBehaviour
             rb.linearVelocity += Vector3.Project(player.transform.position - transform.position, Vector3.up).normalized * 5;
             if (health < 0)
             {
-                currentState = State.Dead;
+                currentState = EnemyBaseState.Dead;
                 AnimationPlay("death",true);
-                StartCoroutine(player.GoBackToMenu());
+                StartCoroutine(GoToNextScene());
             }
         }
     }
 
 
-    IEnumerator RandomizeAction()
+    protected IEnumerator RandomizeAction()
     {
         willingToChange = false;
         yield return new WaitForSeconds(0.1f);
@@ -362,8 +377,18 @@ public class Enemy : MonoBehaviour
         poiseRecover = true;
     }
 
+    protected IEnumerator GoToNextScene()
+    {
+        yield return new WaitForSeconds(13f);
+        int sceneLoading = SceneManager.GetActiveScene().buildIndex + 1;
+        if (sceneLoading < SceneManager.sceneCount)
+            SceneManager.LoadScene(sceneLoading);
+        else
+            SceneManager.LoadScene(0);
+    }
+
 }
-public enum State
+public enum EnemyBaseState
 {
     Idle,
     MatchTheAura,
@@ -374,5 +399,6 @@ public enum State
     Block,
     PoiseBroken,
     Dead,
-    DisrespectTheDead
+    DisrespectTheDead,
+    Overidden
 }

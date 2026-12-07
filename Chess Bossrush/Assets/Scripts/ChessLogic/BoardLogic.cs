@@ -1,10 +1,12 @@
 
+using System;
 using System.Collections;
 
 using System.Xml.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.TextCore.Text;
 using UnityEngine.UI;
 
 public class BoardLogic : MonoBehaviour
@@ -17,10 +19,14 @@ public class BoardLogic : MonoBehaviour
     public King blackKing;
     public bool blackTurn = false;
 
+    public AnimationCurve moveCurve;
+
     [SerializeField] GameObject litSquareInst;
     [SerializeField] GameObject upgradeShow;
     [SerializeField] Canvas endGameScreen;
     [SerializeField] TextMeshProUGUI winText;
+    [SerializeField] ParticleSystem destroyParticles;
+    [SerializeField] AudioClip take;
 
     
     bool checkForLegalMoves;
@@ -132,6 +138,13 @@ public class BoardLogic : MonoBehaviour
                 upgradeShow.transform.position = upgradeShowDefaultPlace;
                 return;
             }
+            if (lightUp.GetComponent<Image>().color == Color.red)
+            {
+                destroyParticles.transform.position = lightUp.transform.position;
+                destroyParticles.Emit(40);
+                AudioClipTemp.PlayAudio(take, lightUp.transform.position);
+            }
+                
             piece.UpdatePos(localPos);
             if (blackTurn)
                 moveCount++;
@@ -151,6 +164,7 @@ public class BoardLogic : MonoBehaviour
 
     void MoveCheckAfterTurn()
     {
+        //FlipBoardToFEN();
         checkForLegalMoves = true;
         foreach (PieceLogic pieceLogic in boardState)
         {
@@ -163,6 +177,7 @@ public class BoardLogic : MonoBehaviour
         RemoveAllLitUpSquares();
         if (checkForLegalMoves == true)
             EndGame();
+
     }
 
     public void EndGame()
@@ -263,9 +278,15 @@ public class BoardLogic : MonoBehaviour
                 if (!rook2.hasMoved)
                     relayFEN += "q";
         }
-        //relayFEN += enPassentFEN;
+        string enPassentFEN = $" {Convert.ToChar(97+enPassentPos % 8)}{enPassentPos/8 + 1}";
+        if (enPassentPos == 0)
+            enPassentFEN = " -";
+        relayFEN += enPassentFEN;
         relayFEN += $" {pawnlessAndNoTakingCount} {moveCount}";
         Debug.Log(relayFEN);
+        if (ChessBot.UseTheBot(relayFEN))
+            EndGame();
+        
     }
     
 }
