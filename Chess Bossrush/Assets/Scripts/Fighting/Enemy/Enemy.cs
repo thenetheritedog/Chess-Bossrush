@@ -1,9 +1,6 @@
 using System.Collections;
-using Unity.VisualScripting;
-using UnityEditor.SearchService;
 using UnityEngine;
 using UnityEngine.AI;
-using UnityEngine.InputSystem.Android;
 using UnityEngine.SceneManagement;
 
 public class Enemy : MonoBehaviour
@@ -381,7 +378,7 @@ public class Enemy : MonoBehaviour
     {
         yield return new WaitForSeconds(13f);
         int sceneLoading = SceneManager.GetActiveScene().buildIndex + 1;
-        if (sceneLoading < SceneManager.sceneCount)
+        if (sceneLoading < SceneManager.sceneCountInBuildSettings)
             SceneManager.LoadScene(sceneLoading);
         else
             SceneManager.LoadScene(0);

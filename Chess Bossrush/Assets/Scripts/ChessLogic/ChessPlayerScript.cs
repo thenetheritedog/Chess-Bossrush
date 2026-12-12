@@ -16,11 +16,12 @@ public class ChessPlayerScript : MonoBehaviour
     }
     public void FindPiece()
     {
-        if (pieceUsing != null)
-            pieceUsing.isSelectedRightNow = false;
+        
 
         if (Physics.Raycast(Camera.main.ScreenPointToRay(mousePos), out RaycastHit hit, 15f))
         {
+            if (pieceUsing != null)
+                pieceUsing.isSelectedRightNow = false;
             if (hit.collider.GetComponent<PieceLogic>() != null)
             {
                 PieceLogic hitPiece = hit.collider.GetComponent<PieceLogic>();

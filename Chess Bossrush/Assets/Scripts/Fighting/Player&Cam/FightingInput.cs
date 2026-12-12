@@ -16,6 +16,8 @@ public class FightingInput : MonoBehaviour
 
     public void OnLook(InputValue inputVal)
     {
+        if (playerManager == null)
+            return;
         playerManager.cam.MoveCamera(inputVal.Get<Vector2>());
     }
 
@@ -26,19 +28,20 @@ public class FightingInput : MonoBehaviour
 
     public void OnJump(InputValue inputVal)
     {
-        if (inputVal.Get<float>() > 0.5f)
+        if (inputVal.Get<float>() > 0.5f && playerManager.state != PlayerState.Dead)
             playerManager.move.Jump();
     }
 
     public void OnAttack(InputValue inputVal)
     {
-        if (playerManager.move.grounded)
+        if (playerManager.move.grounded && playerManager.state != PlayerState.Dead)
             playerManager.weapon.AttackBehavior();
     }
 
     public void OnSprint(InputValue inputVal)
     {
-        playerManager.move.Sprint(inputVal.Get<float>() > 0.5f);
+        if (playerManager.state != PlayerState.Dead)
+            playerManager.move.Sprint(inputVal.Get<float>() > 0.5f);
     }
 
     public void OnMenu(InputValue inputVal)

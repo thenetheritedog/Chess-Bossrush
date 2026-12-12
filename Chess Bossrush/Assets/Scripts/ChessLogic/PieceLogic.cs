@@ -61,7 +61,6 @@ public class PieceLogic : MonoBehaviour
         elapsedDuration += Time.deltaTime * 6;
         if (transform.localPosition != wantedPosition)
             transform.localPosition = Vector3.LerpUnclamped(oldPosition,wantedPosition, moveCurve.Evaluate(elapsedDuration));
-        transform.forward = Vector3.RotateTowards(transform.forward, transform.forward + wantedPosition, moveCurve.Evaluate(elapsedDuration),1);
         
     }
 
