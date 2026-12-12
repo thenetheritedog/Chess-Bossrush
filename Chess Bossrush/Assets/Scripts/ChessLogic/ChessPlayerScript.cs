@@ -1,3 +1,4 @@
+using ChessEngine.Core;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -5,7 +6,7 @@ public class ChessPlayerScript : MonoBehaviour
 {
     
 
-    [SerializeField] PieceLogic pieceUsing;
+    [SerializeField] EquinPieceLogic pieceUsing;
     [SerializeField] BoardLogic board;
     public Vector2 mousePos;
 
@@ -22,9 +23,9 @@ public class ChessPlayerScript : MonoBehaviour
         {
             if (pieceUsing != null)
                 pieceUsing.isSelectedRightNow = false;
-            if (hit.collider.GetComponent<PieceLogic>() != null)
+            if (hit.collider.GetComponent<EquinPieceLogic>() != null)
             {
-                PieceLogic hitPiece = hit.collider.GetComponent<PieceLogic>();
+                EquinPieceLogic hitPiece = hit.collider.GetComponent<EquinPieceLogic>();
                 
                 if (pieceUsing != hitPiece && hitPiece.black == board.blackTurn)
                 {
@@ -36,7 +37,8 @@ public class ChessPlayerScript : MonoBehaviour
                 {
                     if (hitPiece.black != pieceUsing.black)
                     {
-                        board.MovePiece(pieceUsing, hit.point);
+                        //board.MovePiece(pieceUsing, hit.point);
+                        board.UpdateBoardPos(pieceUsing.boardPos, hitPiece.boardPos);
                         pieceUsing = null;
                         board.RemoveAllLitUpSquares();
                     }
@@ -59,8 +61,11 @@ public class ChessPlayerScript : MonoBehaviour
             }
             else
             {
+                int xHit = Mathf.CeilToInt((hit.point.x-board.transform.position.x) * 8/3) + 4;
+                int yHIt = Mathf.CeilToInt((hit.point.z - board.transform.position.z) * 8 / 3) + 4;
+                Debug.Log($"{xHit},{yHIt}");
                 if (pieceUsing != null)
-                    board.MovePiece(pieceUsing, hit.point);
+                    board.UpdateBoardPos(pieceUsing.boardPos, new Position(xHit,yHIt));
                 pieceUsing = null;
                 board.RemoveAllLitUpSquares();
             }

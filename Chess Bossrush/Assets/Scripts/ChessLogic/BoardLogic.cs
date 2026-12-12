@@ -8,12 +8,14 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TextCore.Text;
 using UnityEngine.UI;
+using ChessEngine.Core;
 
 public class BoardLogic : MonoBehaviour
 {
     public int enPassentPos = 0;
 
     public PieceLogic[] boardState = new PieceLogic[64];
+    public EquinPieceLogic[] equinBoardState = new EquinPieceLogic[64]; 
 
     public King whiteKing;
     public King blackKing;
@@ -27,6 +29,7 @@ public class BoardLogic : MonoBehaviour
     [SerializeField] TextMeshProUGUI winText;
     [SerializeField] ParticleSystem destroyParticles;
     [SerializeField] AudioClip take;
+    Engine chessEngine = Engine.CreateNewGame();
 
     
     bool checkForLegalMoves;
@@ -48,6 +51,7 @@ public class BoardLogic : MonoBehaviour
 
         upgradeShowDefaultPlace = upgradeShow.transform.position;
         upgradeShow.transform.position = upgradeShowDefaultPlace + Vector3.left * 10;
+        
 
     }
     public bool CheckIfValidMove(int xCord, int yCord, PieceLogic piece)
@@ -109,6 +113,41 @@ public class BoardLogic : MonoBehaviour
         return true;
         
         
+    }
+
+    public void LightUpPlayableSquares(EquinPieceLogic piece)
+    {
+        foreach (var square in chessEngine.LegalTargets(piece.boardPos))
+        {
+            int i = square.x;
+            i += square.y * 8 - 9;
+            transform.GetChild(i).gameObject.GetComponent<Image>().color = Color.white;
+        }
+    }
+
+    public void UpdateBoardPos(Position from, Position to) 
+    {
+        Debug.Log("updating");
+        if (chessEngine.TryMove(from,to,null,out var reason))
+        {
+            if (equinBoardState[to.ToIndex()] != null)
+            {
+                Destroy(equinBoardState[to.ToIndex()].gameObject);
+                destroyParticles.transform.localPosition = transform.GetChild(to.ToIndex()).transform.localPosition;
+                destroyParticles.Emit(40);
+            }
+            Debug.Log(to.ToIndex());
+            equinBoardState[from.ToIndex()].MovePieceToSquare(transform.GetChild(to.ToIndex()).transform.localPosition);
+            equinBoardState[to.ToIndex()] = equinBoardState[from.ToIndex()];
+            equinBoardState[from.ToIndex()] = null;
+
+            blackTurn = !blackTurn;
+            Debug.Log("moveIsValid");
+        }
+        if (reason == "Pawn moved to end rank without declaring a promotion (did you mean to add a q?)")
+        {
+            upgradeShow.transform.position = upgradeShowDefaultPlace;
+        }
     }
 
     public void RemoveAllLitUpSquares()
