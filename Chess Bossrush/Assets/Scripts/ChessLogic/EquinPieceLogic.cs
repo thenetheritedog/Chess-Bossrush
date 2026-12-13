@@ -1,6 +1,7 @@
 using UnityEngine;
 using System.Collections;
 using ChessEngine.Core;
+using ChessEngine.Core.Pieces;
 
 
 
@@ -14,21 +15,27 @@ public class EquinPieceLogic : MonoBehaviour
 
     Vector3 oldPosition;
     Vector3 wantedPosition;
+    Vector3 defaultRotation;
 
     public Position boardPos;
 
     public bool isSelectedRightNow;
+
+    public PieceType pieceType;
 
 
     AnimationCurve moveCurve;
 
     protected virtual void Start()
     {
-
+        defaultRotation = transform.localEulerAngles;
         boardLogic = FindAnyObjectByType<BoardLogic>();
-        moveCurve = boardLogic.moveCurve;
+        if (moveCurve  == null )
+            moveCurve = boardLogic.moveCurve;
+
 
         Vector3 pos = transform.localPosition;
+        
         pos.x = Mathf.Ceil(transform.localPosition.x * 8 / 3);
         pos.y = Mathf.Ceil(transform.localPosition.y * 8 / 3);
 
@@ -42,12 +49,16 @@ public class EquinPieceLogic : MonoBehaviour
             black = true;
             gameObject.name = gameObject.name.ToLower();
         }
-        boardPos = new Position(xBase,yBase);
+        boardPos = new Position(xBase, yBase);
         boardLogic.equinBoardState[boardPos.ToIndex()] = this;
 
         pos *= 3f / 8f;
         pos -= Vector3.one * 3f / 16f;
-        pos.z = 0;
+        if (pos.z > 0.25f)
+            pos.z = transform.localPosition.z;
+        else
+            pos.z = 0;
+
         transform.localPosition = pos;
         wantedPosition = transform.localPosition;
     }
@@ -64,6 +75,8 @@ public class EquinPieceLogic : MonoBehaviour
         elapsedDuration += Time.deltaTime * 6;
         if (transform.localPosition != wantedPosition)
             transform.localPosition = Vector3.LerpUnclamped(oldPosition, wantedPosition, moveCurve.Evaluate(elapsedDuration));
+        if (moveCurve == boardLogic.promoteUpmove)
+            transform.localEulerAngles = Vector3.LerpUnclamped(defaultRotation, defaultRotation + Vector3.right * 230, boardLogic.promoteRotation.Evaluate(elapsedDuration));
 
     }
 
@@ -71,6 +84,9 @@ public class EquinPieceLogic : MonoBehaviour
     {
 
         piecePos += Vector3.back / 4;
+        Position checkIfPieceIsHere = new Position(Mathf.CeilToInt(piecePos.x * 8 / 3) + 4, Mathf.CeilToInt(piecePos.z * 8 / 3) + 4);
+        if (boardLogic.equinBoardState[checkIfPieceIsHere.ToIndex()] != null && boardLogic.equinBoardState[checkIfPieceIsHere.ToIndex()] != this)
+            piecePos += Vector3.back / 4;
         if (piecePos != wantedPosition)
         {
             oldPosition = transform.localPosition;
@@ -84,13 +100,13 @@ public class EquinPieceLogic : MonoBehaviour
         wantedPosition = position;
 
 
-        Vector3 pos = transform.localPosition;
-        pos.x = Mathf.Ceil(transform.localPosition.x * 8 / 3);
-        pos.y = Mathf.Ceil(transform.localPosition.y * 8 / 3);
 
-        int xBase = (int)pos.x;
+        position.x = Mathf.Ceil(position.x * 8 / 3);
+        position.y = Mathf.Ceil(position.y * 8 / 3);
+
+        int xBase = (int)position.x;
         xBase += 4;
-        int yBase = (int)pos.y;
+        int yBase = (int)position.y;
         yBase += 4;
         boardPos = new Position(xBase,yBase);
     }
@@ -108,5 +124,15 @@ public class EquinPieceLogic : MonoBehaviour
         elapsedDuration = 0f;
         oldPosition = transform.localPosition;
         wantedPosition = boardLogic.transform.GetChild(boardPos.ToIndex()).localPosition;
+    }
+
+    public IEnumerator DoThePromoteAnimation()
+    {
+        boardLogic = FindAnyObjectByType<BoardLogic>();
+        elapsedDuration = 0f;
+        moveCurve = boardLogic.promoteUpmove;
+        yield return new WaitUntil(() => isSelectedRightNow);
+        moveCurve = boardLogic.moveCurve;
+
     }
 }

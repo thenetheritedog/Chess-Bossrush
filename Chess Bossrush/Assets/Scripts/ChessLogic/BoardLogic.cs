@@ -9,6 +9,8 @@ using UnityEngine.SceneManagement;
 using UnityEngine.TextCore.Text;
 using UnityEngine.UI;
 using ChessEngine.Core;
+using ChessEngine.Core.Pieces;
+using UnityEngine.Rendering;
 
 public class BoardLogic : MonoBehaviour
 {
@@ -22,12 +24,16 @@ public class BoardLogic : MonoBehaviour
     public bool blackTurn = false;
 
     public AnimationCurve moveCurve;
+    public AnimationCurve promoteRotation;
+    public AnimationCurve promoteUpmove;
 
     [SerializeField] GameObject litSquareInst;
     [SerializeField] GameObject upgradeShow;
     [SerializeField] Canvas endGameScreen;
     [SerializeField] TextMeshProUGUI winText;
     [SerializeField] ParticleSystem destroyParticles;
+    [SerializeField] ParticleSystem lightning;
+    [SerializeField] Volume volume;
     [SerializeField] AudioClip take;
     Engine chessEngine = Engine.CreateNewGame();
 
@@ -42,6 +48,7 @@ public class BoardLogic : MonoBehaviour
 
     Vector3 upgradeShowDefaultPlace;
 
+
     private void Start()
     {
         for (int i = 0; i < 64; i++)
@@ -52,6 +59,16 @@ public class BoardLogic : MonoBehaviour
         upgradeShowDefaultPlace = upgradeShow.transform.position;
         upgradeShow.transform.position = upgradeShowDefaultPlace + Vector3.left * 10;
         
+
+    }
+
+    private void Update()
+    {
+        if (Time.timeScale != 1f)
+            volume.weight += Time.deltaTime * 60f;
+        else
+            volume.weight -= Time.deltaTime * 6f;
+        volume.weight = Mathf.Clamp01(volume.weight);
 
     }
     public bool CheckIfValidMove(int xCord, int yCord, PieceLogic piece)
@@ -125,28 +142,43 @@ public class BoardLogic : MonoBehaviour
         }
     }
 
-    public void UpdateBoardPos(Position from, Position to) 
+    public bool UpdateBoardPos(Position from, Position to, PieceType? promotion = null) 
     {
         Debug.Log("updating");
-        if (chessEngine.TryMove(from,to,null,out var reason))
+        var result = promotion is null? chessEngine.TryMove(from,to) : chessEngine.TryMove(from,to,promotion.Value);
+        if (result)
         {
-            if (equinBoardState[to.ToIndex()] != null)
+            destroyParticles.transform.localPosition = transform.GetChild(to.ToIndex()).transform.localPosition;
+            if (result.Applied?.CaptureSquare is Position cap)
             {
-                Destroy(equinBoardState[to.ToIndex()].gameObject);
-                destroyParticles.transform.localPosition = transform.GetChild(to.ToIndex()).transform.localPosition;
+                Destroy(equinBoardState[cap.ToIndex()].gameObject);
+                
                 destroyParticles.Emit(40);
+                
             }
             Debug.Log(to.ToIndex());
             equinBoardState[from.ToIndex()].MovePieceToSquare(transform.GetChild(to.ToIndex()).transform.localPosition);
             equinBoardState[to.ToIndex()] = equinBoardState[from.ToIndex()];
             equinBoardState[from.ToIndex()] = null;
+            if (promotion != null)
+            {
+                lightning.Emit(3);
+                StartCoroutine(OverTheTopEffects());
+            }
 
             blackTurn = !blackTurn;
             Debug.Log("moveIsValid");
         }
-        if (reason == "Pawn moved to end rank without declaring a promotion (did you mean to add a q?)")
+        
+        if (result.Reason == MoveError.MissingPromotion)
         {
             upgradeShow.transform.position = upgradeShowDefaultPlace;
+            return true;
+        }
+        else
+        {
+            upgradeShow.transform.position = upgradeShowDefaultPlace - Vector3.right * 10;
+            return false;
         }
     }
 
@@ -221,12 +253,12 @@ public class BoardLogic : MonoBehaviour
 
     public void EndGame()
     {
-        if (whiteKing.CheckKingDanger(boardState))
+        if (chessEngine.Winner == PieceColor.Black)
         {
             endGameScreen.enabled = true;
             winText.text = "Black wins!";
         }
-        else if (blackKing.CheckKingDanger(boardState))
+        else if (chessEngine.Winner == PieceColor.White)
         {
             endGameScreen.enabled = true;
             winText.text = "White wins!";
@@ -323,9 +355,16 @@ public class BoardLogic : MonoBehaviour
         relayFEN += enPassentFEN;
         relayFEN += $" {pawnlessAndNoTakingCount} {moveCount}";
         Debug.Log(relayFEN);
-        if (ChessBot.UseTheBot(relayFEN))
+        if (chessEngine.Status == GameStatus.Finished)
             EndGame();
         
     }
-    
+
+    public static IEnumerator OverTheTopEffects()
+    {
+        Time.timeScale = 0.1f;
+        yield return new WaitForSecondsRealtime(0.15f);
+        Time.timeScale = 1f;
+
+    }
 }

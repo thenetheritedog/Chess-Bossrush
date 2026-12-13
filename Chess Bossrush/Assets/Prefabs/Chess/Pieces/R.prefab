@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 7338942457195207616}
   - component: {fileID: 1067855954282670509}
   - component: {fileID: 464458749935871184}
-  - component: {fileID: 3613022370100518875}
+  - component: {fileID: -7651122397768768897}
   m_Layer: 0
   m_Name: R
   m_TagString: Untagged
@@ -109,7 +109,7 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.2, y: 0.2, z: 0.2}
   m_Center: {x: 0, y: 0, z: 0.1}
---- !u!114 &3613022370100518875
+--- !u!114 &-7651122397768768897
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -118,11 +118,10 @@ MonoBehaviour:
   m_GameObject: {fileID: 7715799670971922842}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 12995e3b196c6d549be9e002232fd372, type: 3}
+  m_Script: {fileID: 11500000, guid: e9d1046787f8be148920007036fa918c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   black: 0
   boardLogic: {fileID: 0}
-  xBase: 0
-  yBase: 0
-  hasMoved: 0
+  isSelectedRightNow: 0
+  pieceType: 3

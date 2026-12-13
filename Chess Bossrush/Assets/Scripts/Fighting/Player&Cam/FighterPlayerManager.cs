@@ -43,10 +43,10 @@ public class FighterPlayerManager : MonoBehaviour
 
     private void Update()
     {
-        if (Time.timeScale == 0.1f)
-            overTheTop.weight += Time.deltaTime * 5;
-        else
+        if (Time.timeScale != 1f)
             overTheTop.weight -= Time.deltaTime * 5;
+        else
+            overTheTop.weight -= Time.deltaTime * 50;
         overTheTop.weight = Mathf.Clamp01(overTheTop.weight);
         if (poiseRecover)
             poise -= 4f * Time.deltaTime;
@@ -82,6 +82,7 @@ public class FighterPlayerManager : MonoBehaviour
             {
                 anim.animator.SetFloat("parryAmount", -.2f);
                 StartCoroutine(OverTheTopEffects());
+                overTheTop.weight = 1f;
                 AudioClipTemp.PlayAudio(parry, transform.position);
                 weapon.parryParticle.Emit(25);
                 weapon.parryParticle2.Emit(1);
@@ -144,7 +145,7 @@ public class FighterPlayerManager : MonoBehaviour
 
     public static IEnumerator OverTheTopEffects()
     {
-        Time.timeScale = 0.1f;
+        Time.timeScale = 0.05f;
         yield return new WaitForSecondsRealtime(0.05f);
         Time.timeScale = 1f;
 
