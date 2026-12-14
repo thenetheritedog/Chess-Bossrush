@@ -19,7 +19,6 @@ public class SelectUpgrade : MonoBehaviour
         instance.transform.position = newPos;
         instance.transform.parent = board.transform.parent;
         instance.GetComponent<Renderer>().material = material;
-        StartCoroutine(instance.GetComponent<EquinPieceLogic>().DoThePromoteAnimation());
 
         return prefab.pieceType;
     }

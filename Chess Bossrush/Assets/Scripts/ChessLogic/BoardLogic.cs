@@ -33,6 +33,8 @@ public class BoardLogic : MonoBehaviour
     [SerializeField] TextMeshProUGUI winText;
     [SerializeField] ParticleSystem destroyParticles;
     [SerializeField] ParticleSystem lightning;
+    [SerializeField] ParticleSystem coolEffect1;
+    [SerializeField] ParticleSystem coolEffect2;
     [SerializeField] Volume volume;
     [SerializeField] AudioClip take;
     Engine chessEngine = Engine.CreateNewGame();
@@ -67,7 +69,7 @@ public class BoardLogic : MonoBehaviour
         if (Time.timeScale != 1f)
             volume.weight += Time.deltaTime * 60f;
         else
-            volume.weight -= Time.deltaTime * 6f;
+            volume.weight -= Time.deltaTime * 6;
         volume.weight = Mathf.Clamp01(volume.weight);
 
     }
@@ -148,11 +150,13 @@ public class BoardLogic : MonoBehaviour
         var result = promotion is null? chessEngine.TryMove(from,to) : chessEngine.TryMove(from,to,promotion.Value);
         if (result)
         {
-            destroyParticles.transform.localPosition = transform.GetChild(to.ToIndex()).transform.localPosition;
+            
+
             if (result.Applied?.CaptureSquare is Position cap)
             {
+                destroyParticles.transform.localPosition = transform.GetChild(to.ToIndex()).transform.localPosition;
                 Destroy(equinBoardState[cap.ToIndex()].gameObject);
-                
+                AudioClipTemp.PlayAudio(take, Vector3.zero);
                 destroyParticles.Emit(40);
                 
             }
@@ -162,14 +166,18 @@ public class BoardLogic : MonoBehaviour
             equinBoardState[from.ToIndex()] = null;
             if (promotion != null)
             {
-                lightning.Emit(3);
+                lightning.Play();
+                coolEffect1.Play();
+                coolEffect2.Play();
                 StartCoroutine(OverTheTopEffects());
+                destroyParticles.transform.position = transform.GetChild(to.ToIndex()).transform.position;
             }
-
+            StartCoroutine(equinBoardState[to.ToIndex()].DoThePromoteAnimation());
             blackTurn = !blackTurn;
             Debug.Log("moveIsValid");
         }
-        
+        if (chessEngine.Status == GameStatus.Finished)
+            EndGame();
         if (result.Reason == MoveError.MissingPromotion)
         {
             upgradeShow.transform.position = upgradeShowDefaultPlace;

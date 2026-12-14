@@ -547,7 +547,7 @@ ModelImporter:
         floatParameter: 0
         intParameter: 0
         messageOptions: 0
-      - time: 0.6060606
+      - time: 0.49987996
         functionName: TurnOffCollider
         data: 
         objectReferenceParameter: {fileID: 7224786236282284686, guid: fbb9e63f10d88c04983a72809f43dc3b, type: 3}

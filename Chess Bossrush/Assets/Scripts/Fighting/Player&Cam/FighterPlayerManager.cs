@@ -44,9 +44,9 @@ public class FighterPlayerManager : MonoBehaviour
     private void Update()
     {
         if (Time.timeScale != 1f)
-            overTheTop.weight -= Time.deltaTime * 5;
+            overTheTop.weight += Time.deltaTime * 15;
         else
-            overTheTop.weight -= Time.deltaTime * 50;
+            overTheTop.weight -= Time.deltaTime * 5;
         overTheTop.weight = Mathf.Clamp01(overTheTop.weight);
         if (poiseRecover)
             poise -= 4f * Time.deltaTime;

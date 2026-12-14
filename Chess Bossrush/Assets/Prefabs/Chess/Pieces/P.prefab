@@ -124,4 +124,4 @@ MonoBehaviour:
   black: 0
   boardLogic: {fileID: 0}
   isSelectedRightNow: 0
-  pieceType: 0
+  pieceType: 1

@@ -18,18 +18,18 @@ MonoBehaviour:
     m_Value: 0
   threshold:
     m_OverrideState: 1
-    m_Value: 0.96
+    m_Value: 0.99
   intensity:
     m_OverrideState: 1
-    m_Value: 0.86
+    m_Value: 1.05
   scatter:
     m_OverrideState: 1
-    m_Value: 0.65
+    m_Value: 0.242
   clamp:
     m_OverrideState: 0
     m_Value: 65395.2
   tint:
-    m_OverrideState: 1
+    m_OverrideState: 0
     m_Value: {r: 1, g: 1, b: 1, a: 1}
   highQualityFiltering:
     m_OverrideState: 0
@@ -46,7 +46,7 @@ MonoBehaviour:
     dimension: 1
   dirtIntensity:
     m_OverrideState: 1
-    m_Value: 1.11
+    m_Value: 0
 --- !u!114 &-5301556307437293285
 MonoBehaviour:
   m_ObjectHideFlags: 3
@@ -59,16 +59,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5485954d14dfb9a4c8ead8edb0ded5b1, type: 3}
   m_Name: LiftGammaGain
   m_EditorClassIdentifier: 
-  active: 1
+  active: 0
   lift:
     m_OverrideState: 1
-    m_Value: {x: 1, y: 0.8042575, z: 0.66333693, w: 0.026469035}
+    m_Value: {x: 1, y: 1, z: 1, w: -0.04764426}
   gamma:
     m_OverrideState: 1
-    m_Value: {x: 1, y: 0.8693245, z: 0.75819564, w: 0.026468948}
+    m_Value: {x: 1, y: 1, z: 1, w: -0.11117001}
   gain:
     m_OverrideState: 1
-    m_Value: {x: 1, y: 0.7552194, z: 0.6653476, w: 0.121757515}
+    m_Value: {x: 1, y: 1, z: 1, w: 0.25410268}
 --- !u!114 &-3903233480996806125
 MonoBehaviour:
   m_ObjectHideFlags: 3
@@ -84,22 +84,22 @@ MonoBehaviour:
   active: 1
   intensity:
     m_OverrideState: 1
-    m_Value: 1
+    m_Value: 1.39
   tintColor:
     m_OverrideState: 1
-    m_Value: {r: 1, g: 0.8685984, b: 0.6933962, a: 1}
+    m_Value: {r: 1, g: 1, b: 1, a: 1}
   bloomMip:
     m_OverrideState: 0
     m_Value: 1
   firstFlareIntensity:
     m_OverrideState: 1
-    m_Value: 3.73
+    m_Value: 12.68
   secondaryFlareIntensity:
     m_OverrideState: 1
-    m_Value: 31.6
+    m_Value: 11.13
   warpedFlareIntensity:
     m_OverrideState: 1
-    m_Value: 82.5
+    m_Value: 11.11
   warpedFlareScale:
     m_OverrideState: 0
     m_Value: {x: 1, y: 1}
@@ -120,16 +120,16 @@ MonoBehaviour:
     m_Value: 1
   streaksIntensity:
     m_OverrideState: 1
-    m_Value: 29.3
+    m_Value: 5.76
   streaksLength:
     m_OverrideState: 1
     m_Value: 1
   streaksOrientation:
     m_OverrideState: 1
-    m_Value: 6.11
+    m_Value: 1.9
   streaksThreshold:
     m_OverrideState: 1
-    m_Value: 0.115
+    m_Value: 0.32
   resolution:
     m_OverrideState: 0
     m_Value: 4
@@ -150,7 +150,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   active: 0
   master:
-    m_OverrideState: 1
+    m_OverrideState: 0
     m_Value:
       <length>k__BackingField: 3
       m_Loop: 0
@@ -170,7 +170,7 @@ MonoBehaviour:
           outWeight: 0
         - serializedVersion: 3
           time: 0.60675883
-          value: 0.8857143
+          value: 1
           inSlope: Infinity
           outSlope: Infinity
           tangentMode: 0
@@ -192,7 +192,7 @@ MonoBehaviour:
   red:
     m_OverrideState: 0
     m_Value:
-      <length>k__BackingField: 2
+      <length>k__BackingField: 1
       m_Loop: 0
       m_ZeroValue: 0
       m_Range: 1
@@ -202,15 +202,6 @@ MonoBehaviour:
         - serializedVersion: 3
           time: 0
           value: 0
-          inSlope: 1
-          outSlope: 1
-          tangentMode: 0
-          weightedMode: 0
-          inWeight: 0
-          outWeight: 0
-        - serializedVersion: 3
-          time: 1
-          value: 1
           inSlope: 1
           outSlope: 1
           tangentMode: 0
@@ -223,7 +214,7 @@ MonoBehaviour:
   green:
     m_OverrideState: 0
     m_Value:
-      <length>k__BackingField: 2
+      <length>k__BackingField: 1
       m_Loop: 0
       m_ZeroValue: 0
       m_Range: 1
@@ -233,15 +224,6 @@ MonoBehaviour:
         - serializedVersion: 3
           time: 0
           value: 0
-          inSlope: 1
-          outSlope: 1
-          tangentMode: 0
-          weightedMode: 0
-          inWeight: 0
-          outWeight: 0
-        - serializedVersion: 3
-          time: 1
-          value: 1
           inSlope: 1
           outSlope: 1
           tangentMode: 0
@@ -254,7 +236,7 @@ MonoBehaviour:
   blue:
     m_OverrideState: 0
     m_Value:
-      <length>k__BackingField: 2
+      <length>k__BackingField: 1
       m_Loop: 0
       m_ZeroValue: 0
       m_Range: 1
@@ -264,16 +246,7 @@ MonoBehaviour:
         - serializedVersion: 3
           time: 0
           value: 0
-          inSlope: 1
-          outSlope: 1
-          tangentMode: 0
-          weightedMode: 0
-          inWeight: 0
-          outWeight: 0
-        - serializedVersion: 3
-          time: 1
-          value: 1
-          inSlope: 1
+          inSlope: 0
           outSlope: 1
           tangentMode: 0
           weightedMode: 0
@@ -285,13 +258,31 @@ MonoBehaviour:
   hueVsHue:
     m_OverrideState: 0
     m_Value:
-      <length>k__BackingField: 0
+      <length>k__BackingField: 2
       m_Loop: 1
       m_ZeroValue: 0.5
       m_Range: 1
       m_Curve:
         serializedVersion: 2
-        m_Curve: []
+        m_Curve:
+        - serializedVersion: 3
+          time: 0.05846154
+          value: 0.215873
+          inSlope: 0
+          outSlope: 0
+          tangentMode: 0
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        - serializedVersion: 3
+          time: 0.7630769
+          value: 0.7936508
+          inSlope: 0
+          outSlope: 0
+          tangentMode: 0
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
         m_PreInfinity: 2
         m_PostInfinity: 2
         m_RotationOrder: 4
@@ -329,7 +320,7 @@ MonoBehaviour:
   satVsSat:
     m_OverrideState: 0
     m_Value:
-      <length>k__BackingField: 0
+      <length>k__BackingField: 2
       m_Loop: 0
       m_ZeroValue: 0.5
       m_Range: 1
@@ -350,8 +341,8 @@ MonoBehaviour:
         serializedVersion: 2
         m_Curve:
         - serializedVersion: 3
-          time: 0.26728112
-          value: 0.44444442
+          time: 0.68346375
+          value: 0
           inSlope: 3.3246388
           outSlope: 3.3246388
           tangentMode: 0
@@ -360,7 +351,7 @@ MonoBehaviour:
           outWeight: 0
         - serializedVersion: 3
           time: 0.68356377
-          value: 1
+          value: 0.60317457
           inSlope: 0
           outSlope: 0
           tangentMode: 0
@@ -419,6 +410,7 @@ MonoBehaviour:
   - {fileID: -3872016138687646270}
   - {fileID: -5301556307437293285}
   - {fileID: 4886378684778254302}
+  - {fileID: 1024210072523367996}
 --- !u!114 &849379129802519247
 MonoBehaviour:
   m_ObjectHideFlags: 3
@@ -459,6 +451,34 @@ MonoBehaviour:
   maxNits:
     m_OverrideState: 1
     m_Value: 647
+--- !u!114 &1024210072523367996
+MonoBehaviour:
+  m_ObjectHideFlags: 3
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 66f335fb1ffd8684294ad653bf1c7564, type: 3}
+  m_Name: ColorAdjustments
+  m_EditorClassIdentifier: 
+  active: 1
+  postExposure:
+    m_OverrideState: 1
+    m_Value: 0
+  contrast:
+    m_OverrideState: 1
+    m_Value: 11.8
+  colorFilter:
+    m_OverrideState: 1
+    m_Value: {r: 1, g: 1, b: 1, a: 1}
+  hueShift:
+    m_OverrideState: 0
+    m_Value: -180
+  saturation:
+    m_OverrideState: 1
+    m_Value: 8
 --- !u!114 &4886378684778254302
 MonoBehaviour:
   m_ObjectHideFlags: 3
@@ -474,19 +494,19 @@ MonoBehaviour:
   active: 1
   intensity:
     m_OverrideState: 1
-    m_Value: 0.195
+    m_Value: -0.081
   xMultiplier:
-    m_OverrideState: 1
-    m_Value: 1
+    m_OverrideState: 0
+    m_Value: 0
   yMultiplier:
-    m_OverrideState: 1
-    m_Value: 1
+    m_OverrideState: 0
+    m_Value: 0.76
   center:
-    m_OverrideState: 1
+    m_OverrideState: 0
     m_Value: {x: 0.5, y: 0.5}
   scale:
-    m_OverrideState: 1
-    m_Value: 1
+    m_OverrideState: 0
+    m_Value: 1.22
 --- !u!114 &7391319092446245454
 MonoBehaviour:
   m_ObjectHideFlags: 3
@@ -502,13 +522,13 @@ MonoBehaviour:
   active: 0
   mode:
     m_OverrideState: 1
-    m_Value: 0
+    m_Value: 1
   quality:
     m_OverrideState: 1
     m_Value: 2
   intensity:
     m_OverrideState: 1
-    m_Value: 0.969
+    m_Value: 1
   clamp:
     m_OverrideState: 0
-    m_Value: 0.05
+    m_Value: 0

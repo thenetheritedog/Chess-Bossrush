@@ -91,6 +91,11 @@ public class CameraManager : MonoBehaviour
             lockingOn = false;
         else
             lockingOn = true;
+
+        rotateX = transform.eulerAngles.x;
+        rotateY = transform.eulerAngles.y;
+        if (rotateY > 180)
+            rotateY -= 360;
     }
 
 }
