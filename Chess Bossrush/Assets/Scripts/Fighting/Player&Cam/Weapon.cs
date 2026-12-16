@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using static UnityEditor.Experimental.GraphView.GraphView;
 
 public class Weapon : MonoBehaviour
 {
@@ -71,7 +72,9 @@ public class Weapon : MonoBehaviour
     IEnumerator AttackForNextAnimation()
     {
         player.anim.animator.SetBool("attacks", true);
+        player.anim.animator.SetTrigger("attacking");
         yield return new WaitForSeconds(1f);
+        player.anim.animator.ResetTrigger("attacking");
         player.anim.animator.SetBool("attacks", false);
     }
 

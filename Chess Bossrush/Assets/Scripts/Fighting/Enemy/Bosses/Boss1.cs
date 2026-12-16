@@ -38,11 +38,11 @@ public class Boss1 : Enemy
             bossState = BossStates.SupriseDash;
             return EnemyBaseState.Attacking;
         }
-        //else if (distanceToPlayer <= (Vector3.Angle(transform.forward, lookAtTarget) < 90 ? 1f : 2f) && ranAction < .05f && currentState != EnemyBaseState.Attacking)
-        //{
-        //    bossState = BossStates.DashBack;
-        //    return EnemyBaseState.Overidden;
-        //}
+        else if (distanceToPlayer <= (Vector3.Angle(transform.forward, lookAtTarget) < 90 ? 1f : 2f) && ranAction < .05f && currentState != EnemyBaseState.Attacking)
+        {
+            bossState = BossStates.DashBack;
+            return EnemyBaseState.Overidden;
+        }
         else
             bossState = BossStates.None;
         if (currentState == EnemyBaseState.Overidden)
@@ -61,11 +61,11 @@ public class Boss1 : Enemy
                 transform.forward = lookAtTarget;
                 AnimationPlay(attack3.UseValues(this),true);
                 break;
-            //case BossStates.DashBack:
-            //    transform.forward = -lookAtTarget;
-            //    AnimationPlay("dodge", true);
-            //    currentState = EnemyBaseState.Run;
-            //    break;
+            case BossStates.DashBack:
+                transform.forward = -lookAtTarget;
+                AnimationPlay("dodge", true);
+                currentState = EnemyBaseState.Run;
+                break;
         }
 
     }
@@ -114,7 +114,12 @@ public class Boss1 : Enemy
             }
             player.gameUI.SetEnemyHealth(health / healthMax);
 
-            StartCoroutine(PoiseGoDown());
+            if (poiseCoroutine != null)
+                StopCoroutine(poiseCoroutine);
+            poiseCoroutine = StartCoroutine(PoiseGoDown());
+            if (parryCoroutine != null)
+                StopCoroutine(parryCoroutine);
+            parryCoroutine = StartCoroutine(ResetParry());
             rb.linearVelocity += Vector3.Project(player.transform.position - transform.position, Vector3.up).normalized * 5;
             if (health < 0)
             {

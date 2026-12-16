@@ -75,7 +75,8 @@ public class Enemy : MonoBehaviour
 
     RaycastHit groundHit;
 
-
+    protected Coroutine poiseCoroutine;
+    protected Coroutine parryCoroutine;
     
 
     
@@ -133,7 +134,7 @@ public class Enemy : MonoBehaviour
         else
         {
             SwitchStates();
-            if (currentState != EnemyBaseState.Block)
+            if (currentState != EnemyBaseState.Block )
                 animator.SetBool("blocking", false);
         }
             
@@ -210,8 +211,6 @@ public class Enemy : MonoBehaviour
 
     protected virtual void SwitchStates()
     {
-        if (currentState != EnemyBaseState.Block || (poiseRecover && player.state != PlayerState.Attack) || distanceToPlayer > 2f)
-            untilParry = 0;
         EnemyBaseState state = OverrideStateSwitch();
         Attacks attackSwitch = null;
         bool mayChange = false;
@@ -313,8 +312,6 @@ public class Enemy : MonoBehaviour
     {
         lookAtTarget = player.transform.position - transform.position;
         lookAtTarget = Vector3.ProjectOnPlane(lookAtTarget, Vector3.up);
-        if (currentState != EnemyBaseState.Block || (poiseRecover && player.state != PlayerState.Attack) || distanceToPlayer > 1f)
-            untilParry = 0;
         if (rootAnimPlaying)
         {
             animator.rootRotation = Quaternion.LookRotation(Vector3.RotateTowards(transform.forward, lookAtTarget.normalized, Time.deltaTime, 1));
@@ -428,9 +425,21 @@ public class Enemy : MonoBehaviour
     protected IEnumerator PoiseGoDown()
     {
         poiseRecover = false;
-        yield return new WaitForSeconds(poiseRecoverSpeed);
-        if (currentState != EnemyBaseState.Hit || !animator.GetCurrentAnimatorStateInfo(0).IsName("blockHit"))
+        try
+        {
+            yield return new WaitForSeconds(poiseRecoverSpeed);
             poiseRecover = true;
+        }
+        finally { poiseRecover = false; }
+    }
+    protected IEnumerator ResetParry()
+    {
+        try
+        {
+            yield return new WaitForSeconds(1f);
+            untilParry = 0;
+        }
+        finally { }
     }
 
 
@@ -457,8 +466,7 @@ public enum EnemyBaseState
     Dead,
     DisrespectTheDead,
     Overidden,
-    Hit,
-    BlockHit
+    Hit
 }
 
 [System.Serializable]

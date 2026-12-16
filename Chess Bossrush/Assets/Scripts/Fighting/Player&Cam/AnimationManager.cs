@@ -39,5 +39,13 @@ public class AnimationManager : MonoBehaviour
         animator.applyRootMotion = false;
     }
 
-
+    public void OnAnimatorMove()
+    {
+        if (animator.deltaPosition.magnitude > 0)
+        {
+            rootAnimPlaying = true;
+            player.move.rootMove = animator.deltaPosition;
+        }
+        
+    }
 }
