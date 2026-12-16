@@ -1,5 +1,4 @@
 using ChessEngine.Core;
-using ChessEngine.Core.Pieces;
 using UnityEngine;
 using UnityEngine.UI;
 

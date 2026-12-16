@@ -1,7 +1,6 @@
 using UnityEngine;
 using System.Collections;
 using ChessEngine.Core;
-using ChessEngine.Core.Pieces;
 
 
 

@@ -1,4 +1,4 @@
-using ChessEngine.Core.Pieces;
+using ChessEngine.Core;
 using UnityEngine;
 
 public class SelectUpgrade : MonoBehaviour

@@ -9,7 +9,6 @@ using UnityEngine.SceneManagement;
 using UnityEngine.TextCore.Text;
 using UnityEngine.UI;
 using ChessEngine.Core;
-using ChessEngine.Core.Pieces;
 using UnityEngine.Rendering;
 
 public class BoardLogic : MonoBehaviour
@@ -35,6 +34,7 @@ public class BoardLogic : MonoBehaviour
     [SerializeField] ParticleSystem lightning;
     [SerializeField] ParticleSystem coolEffect1;
     [SerializeField] ParticleSystem coolEffect2;
+    [SerializeField] ParticleSystem coolEffect3;
     [SerializeField] Volume volume;
     [SerializeField] AudioClip take;
     Engine chessEngine = Engine.CreateNewGame();
@@ -159,6 +159,7 @@ public class BoardLogic : MonoBehaviour
                 AudioClipTemp.PlayAudio(take, Vector3.zero);
                 destroyParticles.Emit(40);
                 
+                
             }
             Debug.Log(to.ToIndex());
             equinBoardState[from.ToIndex()].MovePieceToSquare(transform.GetChild(to.ToIndex()).transform.localPosition);
@@ -169,10 +170,21 @@ public class BoardLogic : MonoBehaviour
                 lightning.Play();
                 coolEffect1.Play();
                 coolEffect2.Play();
+                coolEffect3.Play();
                 StartCoroutine(OverTheTopEffects());
                 destroyParticles.transform.position = transform.GetChild(to.ToIndex()).transform.position;
             }
             StartCoroutine(equinBoardState[to.ToIndex()].DoThePromoteAnimation());
+            if (result.Applied.Value.Type == MoveType.EnPassant)
+            {
+                lightning.Play();
+                coolEffect1.Play();
+                coolEffect2.Play();
+                coolEffect3.Play();
+                StartCoroutine(OverTheTopEffects());
+                destroyParticles.transform.position = transform.GetChild(to.ToIndex()).transform.position;
+                StartCoroutine(equinBoardState[to.ToIndex()].DoThePromoteAnimation());
+            }
             blackTurn = !blackTurn;
             Debug.Log("moveIsValid");
         }
@@ -370,6 +382,7 @@ public class BoardLogic : MonoBehaviour
 
     public static IEnumerator OverTheTopEffects()
     {
+        yield return new WaitForSecondsRealtime(1f);
         Time.timeScale = 0.1f;
         yield return new WaitForSecondsRealtime(0.15f);
         Time.timeScale = 1f;
