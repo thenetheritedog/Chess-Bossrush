@@ -6448,10 +6448,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Boss1
       objectReference: {fileID: 0}
-    - target: {fileID: 1995791290421471212, guid: 183857f05c5ad5d4c91ef0160d256ccb, type: 3}
-      propertyPath: EmissionModule.enabled
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 6857323589003889423, guid: 183857f05c5ad5d4c91ef0160d256ccb, type: 3}
       propertyPath: m_LocalPosition.x
       value: -0.15407577
@@ -6490,6 +6486,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6857323589003889423, guid: 183857f05c5ad5d4c91ef0160d256ccb, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8417436573198224892, guid: 183857f05c5ad5d4c91ef0160d256ccb, type: 3}
+      propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []

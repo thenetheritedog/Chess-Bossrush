@@ -56,6 +56,6 @@ public class FightingInput : MonoBehaviour
 
     public void OnBlock(InputValue inputVal)
     {
-        playerManager.weapon.Parry(inputVal.Get<float>() > 0.5f);
+        playerManager.Parry(inputVal.Get<float>() > 0.5f);
     }
 }

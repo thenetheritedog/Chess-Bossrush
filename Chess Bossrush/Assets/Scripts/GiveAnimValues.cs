@@ -11,8 +11,6 @@ public class GiveAnimValues : StateMachineBehaviour
                 animator.GetComponent<AnimationManager>().RemoveRootMotion();
             animator.rootPosition = Vector3.zero;
         }
-        if (animator.GetComponent<Enemy>() != null)
-            animator.GetComponent<Enemy>().RemoveRootMotion();
 
         animator.SetBool("attacks", false);
 

@@ -5,46 +5,48 @@
     text-overflow: ellipsis;
     -unity-text-align: upper-center;
     white-space: pre-wrap;
-    border-top-width: 19px;
-    border-right-width: 19px;
-    border-bottom-width: 19px;
-    border-left-width: 19px;
-    border-top-left-radius: 3px;
-    border-top-right-radius: 3px;
-    border-bottom-right-radius: 3px;
-    border-bottom-left-radius: 3px;
-    border-left-color: rgb(81, 88, 108);
-    border-right-color: rgb(81, 88, 108);
-    border-top-color: rgb(81, 88, 108);
-    border-bottom-color: rgb(81, 88, 108);
     -unity-font-definition: url("project://database/Assets/UIDoc/fonts/Notable/Notable-Regular.ttf?fileID=12800000&guid=4324eb6858c22b641b03a78fa9e55506&type=3#Notable-Regular");
+    -unity-text-outline-width: 3px;
+    -unity-text-outline-color: rgb(118, 176, 197);
+    text-shadow: 0 5.3px 2.3px rgb(255, 0, 0);
 }
 
 .button {
-    margin-top: 27px;
-    margin-right: 27px;
-    margin-bottom: 27px;
-    margin-left: 27px;
+    margin-top: 0%;
+    margin-right: 0%;
+    margin-bottom: 0%;
+    margin-left: 0%;
     flex-grow: 1;
     justify-content: flex-start;
     align-self: stretch;
     align-content: flex-start;
     align-items: stretch;
-    max-width: none;
+    max-width: 100%;
     max-height: 100%;
     flex-shrink: 0;
     flex-basis: 0%;
-    -unity-text-align: middle-center;
-    color: rgb(255, 255, 255);
     background-color: rgba(0, 0, 99, 0);
-    font-size: 79px;
+    font-size: 101px;
+    min-width: auto;
+    transition-duration: 0.1s;
+    transition-timing-function: ease-out-back;
+    border-top-width: 0;
+    border-right-width: 0;
+    border-bottom-width: 0;
+    border-left-width: 0;
+    border-left-color: rgba(0, 0, 0, 0);
+    border-right-color: rgba(0, 0, 0, 0);
+    border-top-color: rgba(0, 0, 0, 0);
+    border-bottom-color: rgba(0, 0, 0, 0);
+    -unity-text-align: upper-left;
 }
 
-.button :hover {
-    translate: 0 -17px;
-    rotate: 5deg;
-    scale: 1.1 1.1;
-    transition-duration: 0.2s;
+.button:hover {
+    translate: 4% 0;
+    rotate: 0;
+    scale: 1 1;
+    transition-duration: 0.1s;
+    font-size: 102px;
 }
 
 .visualElement {
@@ -56,11 +58,15 @@
     border-right-width: 0;
     border-bottom-width: 0;
     border-left-width: 0;
-    width: 42%;
-    height: 56%;
+    width: auto;
+    height: auto;
     align-self: center;
-    border-top-left-radius: 45px;
-    border-top-right-radius: 45px;
-    border-bottom-right-radius: 45px;
-    border-bottom-left-radius: 45px;
+    border-top-left-radius: 14px;
+    border-top-right-radius: 14px;
+    border-bottom-right-radius: 14px;
+    border-bottom-left-radius: 14px;
+    flex-shrink: 1;
+    justify-content: center;
+    align-content: flex-start;
+    align-items: stretch;
 }

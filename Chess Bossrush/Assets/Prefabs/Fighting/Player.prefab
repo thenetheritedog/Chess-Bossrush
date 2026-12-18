@@ -9796,6 +9796,7 @@ MonoBehaviour:
   poiseDealt: 5
   parryParticle: {fileID: 3109766749510872325}
   parryParticle2: {fileID: 5795844812053423227}
+  hitParticle: {fileID: 0}
 --- !u!198 &6215741901290512364
 ParticleSystem:
   m_ObjectHideFlags: 0
@@ -14687,6 +14688,26 @@ MonoBehaviour:
   healthMax: 60
   poiseMax: 20
   overTheTop: {fileID: 4902167439329128949}
+  attack1:
+    animation: attack1
+    damage: 15
+    poiseDamage: 14
+    grab: 0
+  attack2:
+    animation: attack2
+    damage: 20
+    poiseDamage: 13
+    grab: 0
+  dashAttack:
+    animation: dashAttack
+    damage: 30
+    poiseDamage: 25
+    grab: 0
+  currentAttack:
+    animation: 
+    damage: 0
+    poiseDamage: 0
+    grab: 0
   state: 0
 --- !u!114 &4082421866953073337
 MonoBehaviour:
@@ -14802,6 +14823,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ba5a4067c97bc024481b57df69d13481, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  rootMove: {x: 0, y: 0, z: 0}
 --- !u!1 &7668758788235122032
 GameObject:
   m_ObjectHideFlags: 0

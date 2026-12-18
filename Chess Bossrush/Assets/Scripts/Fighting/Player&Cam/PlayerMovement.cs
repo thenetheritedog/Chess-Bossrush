@@ -15,7 +15,6 @@ public class PlayerMovement : MonoBehaviour
     CameraManager cam;
     public Rigidbody rb { get; private set; }
 
-    public Vector3 rootMove;
 
     GameObject playerModel;
 
@@ -58,10 +57,11 @@ public class PlayerMovement : MonoBehaviour
         {
             if (playerMan.anim.rootAnimPlaying)
             {
-                vel = rootMove/Time.deltaTime;
+                vel = playerMan.anim.rootMove/Time.deltaTime;
                 
                 vel = Vector3.ProjectOnPlane(vel, groundHit.normal).normalized * vel.magnitude;
                 rb.linearVelocity = vel;
+                playerMan.anim.animator.SetFloat("yVel", 4);
                 //playerMan.anim.transform.localPosition = Vector3.zero;
                 return;
             }

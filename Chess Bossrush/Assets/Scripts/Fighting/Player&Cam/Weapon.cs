@@ -1,5 +1,7 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using static UnityEditor.Experimental.GraphView.GraphView;
 
@@ -8,74 +10,92 @@ public class Weapon : MonoBehaviour
     public float damageDealt;
     public float poiseDealt;
 
+
     public ParticleSystem parryParticle;
     public ParticleSystem parryParticle2;
 
-    FighterPlayerManager player;
-    Collider attackCollider;
+    
 
-    ParticleSystem hitParticle;
+
+    FighterPlayerManager player;
+    Enemy enemy;
+    Collider attackCollider;
+    AnimationManager anim;
+
+    public ParticleSystem hitParticle;
+
+    
     
 
     void Start()
     {
-        player = FindAnyObjectByType<FighterPlayerManager>();
-        attackCollider = GetComponent<Collider>();
-        hitParticle = GetComponent<ParticleSystem>();
-        player.weapon = this;
-    }
 
-    public void Parry(bool hold)
-    {
-
-        if (hold && player.move.grounded && !player.anim.rootAnimPlaying)
+        player = transform.root.GetComponent<FighterPlayerManager>();
+        if (player != null)
         {
-            StopAllCoroutines();
-            player.state = PlayerState.Parry;
-            player.anim.AnimationPlay("parry", false);
-            player.anim.animator.SetFloat("parryAmount", player.anim.animator.GetFloat("parryAmount") + 0.2f);
-            player.anim.animator.SetBool("blocking", true);
+            player.weapon = this;
+            anim = player.anim;
         }
         else
-            StartCoroutine(StopBlocking());
-
+        {
+            enemy = transform.root.GetComponent<Enemy>();
+            enemy.weapon = this;
+            anim = enemy.anim;
+        }
+        attackCollider = GetComponent<Collider>();
+        hitParticle = GetComponent<ParticleSystem>();
+        
+        
     }
-    
 
-    private void OnTriggerEnter(Collider other)
-    {
-        hitParticle.Emit(20);
-    }
 
-    IEnumerator StopBlocking()
-    {
-        player.anim.animator.SetBool("blocking", false);
-        yield return new WaitForSeconds(1f);
-        player.anim.animator.SetFloat("parryAmount", -0.2f);
-    }
+
+  
 
     public void AttackBehavior()
     {
         StopAllCoroutines();
-        player.anim.animator.SetFloat("parryAmount", -0.2f);
+        bool crossfade = false;
+        if (player.currentAttack.playAfter != null)
+        {
+            crossfade = true;
+            player.currentAttack = player.currentAttack.playAfter;
+        }
+        anim.animator.SetFloat("parryAmount", -0.2f);
         if (player.state == PlayerState.Running)
-            player.anim.AnimationPlay("dashAttack", true);
-        else if (player.state != PlayerState.Attack && !player.anim.rootAnimPlaying)
-            player.anim.AnimationPlay("attack1", true);
-        else
-            StartCoroutine(AttackForNextAnimation());
+            anim.AnimationPlay("dashAttack", true);
+        if (anim.animator.GetCurrentAnimatorStateInfo(0).normalizedTime > 0.8f && !anim.rootAnimPlaying)
+            if (crossfade)
+            anim.AnimationPlay(player.currentAttack.UseValues(this));
+        
         player.state = PlayerState.Attack;
-        ;
 
     }
 
-    IEnumerator AttackForNextAnimation()
+    
+
+}
+[System.Serializable]
+public class Attacks
+{
+    public string animation;
+    public float damage;
+    public float poiseDamage;
+    public Attacks playAfter;
+    public bool grab;
+    Attacks(string animationPlay, float damageAmount, float poiseDamageAmount, bool grabSet = false)
     {
-        player.anim.animator.SetBool("attacks", true);
-        player.anim.animator.SetTrigger("attacking");
-        yield return new WaitForSeconds(1f);
-        player.anim.animator.ResetTrigger("attacking");
-        player.anim.animator.SetBool("attacks", false);
+        animation = animationPlay;
+        damage = damageAmount;
+        poiseDamage = poiseDamageAmount;
+        grab = grabSet;
+
     }
 
+    public string UseValues(Weapon weapon)
+    {
+        weapon.damageDealt = damage;
+        weapon.poiseDealt = poiseDamage;
+        return animation;
+    }
 }
