@@ -1,4 +1,6 @@
+
 using System.Collections;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.SceneManagement;
@@ -16,11 +18,11 @@ public class Enemy : MonoBehaviour
     [Range(0f, 1f)]
     protected float biasToCurrentState;
 
-    
+
 
     [Header("BossMovement")]
 
-    
+
     [SerializeField] float speedWalk;
     [SerializeField] float speedRun;
     [SerializeField] float friction;
@@ -55,6 +57,8 @@ public class Enemy : MonoBehaviour
     [SerializeField] protected Attacks attack2;
     [SerializeField] protected Attacks dashAttack;
     [SerializeField] protected Attacks currentAttack;
+    protected Combo[] combos;
+    int currentCombo;
 
     protected FighterPlayerManager player;
     public AnimationManager anim;
@@ -77,7 +81,7 @@ public class Enemy : MonoBehaviour
 
     RaycastHit groundHit;
 
-    protected Coroutine poiseCoroutine;
+    public Coroutine poiseCoroutine;
     protected Coroutine parryCoroutine;
     
 
@@ -99,7 +103,10 @@ public class Enemy : MonoBehaviour
     
     protected virtual void SetUpAllAttackFowarding()
     {
-        attack1.playAfter = attack2;
+        combos = new Combo[]
+        {
+            new Combo(new Attacks[] {attack1,attack2},4f),
+        };
     }
     // Update is called once per frame
     void FixedUpdate()
@@ -119,13 +126,10 @@ public class Enemy : MonoBehaviour
             inRangeOfAttack = false;
 
         if (!agent.pathPending)
-        {
             agent.SetDestination(whatIsTheNextPoint);
-        }
+
         if (!grounded)
-        {
             rb.linearVelocity += Physics.gravity * Time.deltaTime;
-        }
         else if (distanceToPlayer < distanceUntilHit *
             (currentState != EnemyBaseState.Run ? 1f : 2f) && !inRangeOfAttack && !anim.rootAnimPlaying)
         {
@@ -139,9 +143,11 @@ public class Enemy : MonoBehaviour
             if (currentState != EnemyBaseState.Block )
                 anim.animator.SetBool("blocking", false);
         }
-            
+
         if (!anim.rootAnimPlaying)
             UsingStates();
+        else
+            rb.linearVelocity = anim.rootMove/Time.fixedDeltaTime;
 
     }
 
@@ -169,7 +175,7 @@ public class Enemy : MonoBehaviour
         if (grounded)
         {
             rb.linearVelocity += agent.desiredVelocity.normalized * Time.deltaTime * speed;
-            rb.linearVelocity -= rb.linearVelocity * Time.deltaTime * friction;
+            rb.linearVelocity -= friction * Time.deltaTime * rb.linearVelocity;
             if (rb.linearVelocity.magnitude < 0.5f && currentState == EnemyBaseState.Idle)
                 rb.linearVelocity = Vector3.zero;
             transform.forward = Vector3.RotateTowards(transform.forward, lookAtTarget.normalized, 5f * Time.deltaTime, 1);
@@ -178,14 +184,11 @@ public class Enemy : MonoBehaviour
         }
     }
 
-    public void TurnOnCollider()
-    {
-        hitBox.enabled = true;
-    }
+    
 
     public void TurnOffCollider()
     {
-        hitBox.enabled = false;
+        
         if (currentAttack.playAfter != null)
             currentAttack = currentAttack.playAfter;
         currentAttack.UseValues(weapon);
@@ -210,6 +213,8 @@ public class Enemy : MonoBehaviour
     {
         EnemyBaseState state = OverrideStateSwitch();
         Attacks attackSwitch = null;
+        if (anim.rootAnimPlaying)
+            attackSwitch = currentAttack;
         bool mayChange = false;
         biasToThisState = 0f;
         if (state == EnemyBaseState.MatchTheAura || anim.rootAnimPlaying)
@@ -227,6 +232,8 @@ public class Enemy : MonoBehaviour
                         state = EnemyBaseState.Idle;
                     if (attackSwitch == null)
                         attackSwitch = attack1;
+                    else if (currentAttack.playAfter != null)
+                        attackSwitch = currentAttack.playAfter;
                     mayChange = true;                    
                     break;
                 case PlayerState.AuraFarmWalkHorizontal:
@@ -273,8 +280,6 @@ public class Enemy : MonoBehaviour
         if (mayChange && inRangeOfAttack && untilParry == 0)
         {
             state = EnemyBaseState.Attacking;
-            if (attackSwitch != null)
-                currentAttack = attackSwitch;
             biasToThisState = -0.1f;
         }
         if (anim.rootAnimPlaying)
@@ -284,7 +289,15 @@ public class Enemy : MonoBehaviour
             float willChange = Random.Range(biasToThisState, 1f);
             if (willChange > biasToCurrentState && untilParry == 0)
                 currentState = state;
-            anim.animator.SetBool("attacks", currentState == EnemyBaseState.Attacking);
+            if (currentState == EnemyBaseState.Attacking && attackSwitch != null)
+            {
+                if (currentAttack.playAfter != null)
+                    anim.animator.SetTrigger("attacking");
+
+                
+            }
+            else
+                anim.animator.ResetTrigger("attacking");
             StartCoroutine(RandomizeAction());
         }
     }
@@ -303,6 +316,7 @@ public class Enemy : MonoBehaviour
             currentAttack = dashAttack;
             return EnemyBaseState.Attacking;
         }
+        
         return currentState;
     }
     protected virtual void UsingStates()
@@ -311,7 +325,7 @@ public class Enemy : MonoBehaviour
         lookAtTarget = Vector3.ProjectOnPlane(lookAtTarget, Vector3.up);
         if (anim.rootAnimPlaying)
         {
-            anim.animator.rootRotation = Quaternion.LookRotation(Vector3.RotateTowards(transform.forward, lookAtTarget.normalized, Time.deltaTime, 1));
+            anim.setRotation = Vector3.RotateTowards(transform.forward, lookAtTarget.normalized, Time.deltaTime, 1);
             return;
         }
         if (untilParry != 0)
@@ -378,9 +392,7 @@ public class Enemy : MonoBehaviour
             return;
     }
 
-
-
-    protected virtual void OnTriggerEnter(Collider other)
+    protected void OnTriggerEnter(Collider other)
     {
         lookAtTarget = player.transform.position - transform.position;
         Debug.Log(Vector3.Angle(transform.forward, lookAtTarget.normalized));
@@ -401,7 +413,7 @@ public class Enemy : MonoBehaviour
                     AudioClipTemp.PlayAudio(parry, transform.position);
                     glareParticles.Emit(1);
                     parryParticles.Emit(20);
-                    weapon.hitParticle.Play();
+                    weapon.hitParticle.Emit(20);
                     StartCoroutine(FighterPlayerManager.OverTheTopEffects());
                     currentState = EnemyBaseState.Attacking;
                     currentAttack = attack1;
@@ -409,6 +421,7 @@ public class Enemy : MonoBehaviour
                     player.anim.AnimationPlay("hit", true);
                     anim.animator.SetBool("blocking", false);
                     player.state = PlayerState.Hurt;
+                    player.Parried();
                 }
                 else
                 {
@@ -416,6 +429,7 @@ public class Enemy : MonoBehaviour
                     anim.animator.SetBool("blocking", true);
                     Debug.Log(untilParry);
                     untilParry++;
+                    player.Parried();
                 }
             }
             else if (!anim.rootAnimPlaying)
@@ -442,7 +456,6 @@ public class Enemy : MonoBehaviour
         }
     }
 
-
     protected IEnumerator RandomizeAction()
     {
         willingToChange = false;
@@ -451,7 +464,7 @@ public class Enemy : MonoBehaviour
         ranAction = Random.Range(0f,1f);
     }
 
-    protected IEnumerator PoiseGoDown()
+    public IEnumerator PoiseGoDown()
     {
         poiseRecover = false;
         try
@@ -459,8 +472,9 @@ public class Enemy : MonoBehaviour
             yield return new WaitForSeconds(poiseRecoverSpeed);
             poiseRecover = true;
         }
-        finally { poiseRecover = false; }
+        finally {}
     }
+
     protected IEnumerator ResetParry()
     {
         try
@@ -470,7 +484,6 @@ public class Enemy : MonoBehaviour
         }
         finally { }
     }
-
 
     protected IEnumerator GoToNextScene()
     {
@@ -482,6 +495,12 @@ public class Enemy : MonoBehaviour
             SceneManager.LoadScene(0);
     }
 
+    public void Parried()
+    {
+        if (poiseCoroutine != null)
+            StopCoroutine(poiseCoroutine);
+        poiseCoroutine = StartCoroutine(PoiseGoDown());
+    }
 }
 public enum EnemyBaseState
 {
@@ -496,5 +515,25 @@ public enum EnemyBaseState
     DisrespectTheDead,
     Overidden,
     Hit
+}
+
+[System.Serializable]
+public class Combo
+{
+    Attacks[] attacksInCombo;
+    float cooldownTime;
+    public bool onCoolDown;
+    public Combo(Attacks[] attacksSet, float cooldownSet) 
+    {
+        attacksInCombo = attacksSet;
+        cooldownTime = cooldownSet;
+
+    }
+    public IEnumerator CoolDown()
+    {
+        onCoolDown = true;
+        yield return new WaitForSeconds(cooldownTime);
+        onCoolDown = false;
+    }
 }
 

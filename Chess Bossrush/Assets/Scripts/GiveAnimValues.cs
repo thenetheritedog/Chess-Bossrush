@@ -10,7 +10,9 @@ public class GiveAnimValues : StateMachineBehaviour
             if (removeRootMotion)
                 animator.GetComponent<AnimationManager>().RemoveRootMotion();
             animator.rootPosition = Vector3.zero;
+            animator.GetComponent<AnimationManager>().nextAttackAllowed = false;
         }
+
 
         animator.SetBool("attacks", false);
 

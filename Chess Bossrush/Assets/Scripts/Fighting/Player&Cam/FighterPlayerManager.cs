@@ -28,6 +28,9 @@ public class FighterPlayerManager : MonoBehaviour
     [Header("Attacks")]
     [SerializeField] Attacks attack1;
     [SerializeField] Attacks attack2;
+    [SerializeField] Attacks attack3;
+    [SerializeField] Attacks attack4;
+    [SerializeField] Attacks attack5;
     [SerializeField] Attacks dashAttack;
     public Attacks currentAttack;
 
@@ -36,6 +39,7 @@ public class FighterPlayerManager : MonoBehaviour
     float parryTime = 12 / 60f;
 
     bool poiseRecover = true;
+    
 
     public PlayerState state;
 
@@ -51,6 +55,10 @@ public class FighterPlayerManager : MonoBehaviour
         anim = GetComponent<AnimationManager>();
         health = healthMax;
         attack1.playAfter = attack2;
+        attack2.playAfter = attack3;
+        attack3.playAfter = attack4;
+        attack4.playAfter = attack5;
+        attack5.playAfter = attack1;
     }
 
     private void Update()
@@ -62,7 +70,7 @@ public class FighterPlayerManager : MonoBehaviour
         overTheTop.weight = Mathf.Clamp01(overTheTop.weight);
         if (poiseRecover)
             poise -= 4f * Time.deltaTime;
-        poise = Mathf.Clamp(poise,0,poiseMax);
+        poise = Mathf.Clamp(poise, 0, poiseMax);
         gameUI.SetPlayerPoise(poise / poiseMax);
 
 
@@ -71,24 +79,25 @@ public class FighterPlayerManager : MonoBehaviour
         {
             anim.RemoveRootMotion();
         }
+
     }
 
 
     public void Parry(bool hold)
     {
 
-        if (hold && move.grounded && !anim.rootAnimPlaying)
+        if (hold && move.grounded && (!anim.rootAnimPlaying|| anim.animator.GetCurrentAnimatorStateInfo(0).normalizedTime > 1f))
         {
             if (parryCorutine != null)
                 StopCoroutine(parryCorutine);
-            
+
             if (stopBlockingCorutine != null)
                 StopCoroutine(stopBlockingCorutine);
             parryCorutine = StartCoroutine(ParryAmount());
-            
+
             state = PlayerState.Parry;
             anim.AnimationPlay("parry", false);
-            anim.animator.SetFloat("parryAmount", parryTime*5);
+            anim.animator.SetFloat("parryAmount", parryTime * 5);
             anim.animator.SetBool("blocking", true);
             parryTime -= 0.04f;
         }
@@ -125,14 +134,14 @@ public class FighterPlayerManager : MonoBehaviour
     }
     private void OnTriggerEnter(Collider other)
     {
-        if (other.GetComponent<Weapon>() != null)
+        if (other.GetComponent<Weapon>() == null)
         {
             return;
         }
         if (other.transform.root.gameObject.GetComponent<Enemy>() != null && state != PlayerState.Dodge)
         {
             Weapon weaponEnemy = other.gameObject.GetComponent<Weapon>();
-            Enemy enemy = weapon.transform.root.gameObject.GetComponent<Enemy>();
+            Enemy enemy = weaponEnemy.transform.root.gameObject.GetComponent<Enemy>();
             move.rb.linearVelocity = Vector3.Project(other.transform.position - transform.position, Vector3.up).normalized * 5;
             if (state == PlayerState.Parry)
             {
@@ -145,7 +154,7 @@ public class FighterPlayerManager : MonoBehaviour
                 poise += weaponEnemy.poiseDealt / 3;
                 enemy.poise += weaponEnemy.poiseDealt / 3;
                 poise = Mathf.Clamp(poise, 0, poiseMax);
-
+                enemy.Parried();
 
             }
             else if (state == PlayerState.Block)
@@ -157,10 +166,10 @@ public class FighterPlayerManager : MonoBehaviour
             }
             else
             {
-                AudioClipTemp.PlayAudio(hit,transform.position);
+                AudioClipTemp.PlayAudio(hit, transform.position);
                 health -= weaponEnemy.damageDealt;
                 poise += weaponEnemy.poiseDealt;
-                weaponEnemy.hitParticle.Emit(20);
+                weaponEnemy.hitParticle.Emit(70);
                 state = PlayerState.Hurt;
                 anim.AnimationPlay("hit", true);
             }
@@ -169,7 +178,7 @@ public class FighterPlayerManager : MonoBehaviour
             if (recoverCourtine != null)
                 StopCoroutine(recoverCourtine);
             recoverCourtine = StartCoroutine(PoiseGoDown());
-            
+
 
             if (health < 0)
             {
@@ -177,7 +186,7 @@ public class FighterPlayerManager : MonoBehaviour
                     return;
                 anim.AnimationPlay("death", true);
                 StartCoroutine(GoBackToMenu());
-                state = PlayerState.Dead; 
+                state = PlayerState.Dead;
             }
             else if (poise > poiseMax)
             {
@@ -214,9 +223,48 @@ public class FighterPlayerManager : MonoBehaviour
 
     }
 
+    public void AttackBehavior()
+    {
+        StopAllCoroutines();
+        bool crossfade = false;
+        
+        if (anim.rootAnimPlaying)
+        {
+            anim.animator.SetTrigger("attacking");
+        }
+        if (currentAttack.playAfter != null && anim.nextAttackAllowed)
+        {
+            crossfade = true;
+            currentAttack = currentAttack.playAfter;
+        }
+        if (state != PlayerState.Attack)
+        {
+            crossfade = false;
+            currentAttack = attack1;
+        }
+        anim.animator.SetFloat("parryAmount", -0.2f);
+        parryTime = 1 / 5f;
+        if (state == PlayerState.Running)
+            currentAttack = dashAttack;
+        if (!anim.rootAnimPlaying || crossfade)
+        {
+            anim.AnimationPlay(currentAttack.UseValues(weapon), true, crossfade ? .05f : 0f);
+            anim.nextAttackAllowed = false;
+        }
+            
 
+        state = PlayerState.Attack;
 
+    }
 
+    public void Parried()
+    {
+        poise += currentAttack.poiseDamage / 4;
+        poise = Mathf.Clamp01(poise);
+        if (recoverCourtine != null)
+            StopCoroutine(recoverCourtine);
+        recoverCourtine = StartCoroutine(PoiseGoDown());
+    }
 }
 public enum PlayerState
 {

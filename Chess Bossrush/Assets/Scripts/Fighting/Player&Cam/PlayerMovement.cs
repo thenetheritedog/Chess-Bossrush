@@ -57,50 +57,50 @@ public class PlayerMovement : MonoBehaviour
         {
             if (playerMan.anim.rootAnimPlaying)
             {
-                vel = playerMan.anim.rootMove/Time.deltaTime;
-                
+                vel = playerMan.anim.rootMove / Time.deltaTime;
+
                 vel = Vector3.ProjectOnPlane(vel, groundHit.normal).normalized * vel.magnitude;
                 rb.linearVelocity = vel;
-                playerMan.anim.animator.SetFloat("yVel", 4);
+                
                 //playerMan.anim.transform.localPosition = Vector3.zero;
                 return;
             }
 
             dirOfPlayerInput = Vector3.ProjectOnPlane(dirOfPlayerInput, groundHit.normal);
-            vel +=  acceleration * Time.deltaTime * dirOfPlayerInput.normalized;
+            vel += acceleration * Time.deltaTime * dirOfPlayerInput.normalized;
             vel -= friction * Time.deltaTime * vel;
-            vel = Vector3.ProjectOnPlane(vel,groundHit.normal);
-            
+            vel = Vector3.ProjectOnPlane(vel, groundHit.normal);
+
             if (vel.magnitude < 1 && dirOfPlayerInput.magnitude == 0)
             {
                 vel *= 0;
             }
             else
             {
-                
+
                 if (acceleration == accelerationRun)
                     state = PlayerState.Running;
             }
-            playerMan.anim.animator.SetFloat("speedZ", Vector3.Dot(vel,transform.forward));
+            playerMan.anim.animator.SetFloat("speedZ", Vector3.Dot(vel, transform.forward));
             playerMan.anim.animator.SetFloat("speedX", Vector3.Dot(vel, transform.right));
-			if (Mathf.Abs(moveInput.y) < 0.25f && acceleration <= accelerationWalk && playerMan.cam.lockingOn)
-				state = PlayerState.AuraFarmWalkHorizontal;
-			else if (acceleration <= accelerationWalk)
-				state = PlayerState.SlowWalkUp;
-			if (moveInput.magnitude == 0)
-				state = PlayerState.Idle;
+            if (Mathf.Abs(moveInput.y) < 0.25f && acceleration <= accelerationWalk && playerMan.cam.lockingOn)
+                state = PlayerState.AuraFarmWalkHorizontal;
+            else if (acceleration <= accelerationWalk)
+                state = PlayerState.SlowWalkUp;
+            if (moveInput.magnitude == 0)
+                state = PlayerState.Idle;
             if (!playerMan.anim.animator.GetBool("blocking"))
                 playerMan.state = state;
-		}
+        }
         else
         {
             vel += Physics.gravity * Time.deltaTime;
             playerMan.anim.animator.SetFloat("yVel", vel.y);
         }
         rb.linearVelocity = vel;
-        
 
-        if (!playerMan.cam.lockingOn || playerMan.state == PlayerState.Running || playerMan.anim.rootAnimPlaying)
+
+        if (!playerMan.cam.lockingOn || acceleration == accelerationRun)
         {
             playerMan.anim.animator.SetFloat("speedZ", vel.magnitude);
             playerMan.anim.animator.SetFloat("speedX", 0);
@@ -109,6 +109,7 @@ public class PlayerMovement : MonoBehaviour
         }
         else 
             transform.forward = Vector3.ProjectOnPlane(playerMan.cam.transform.forward, Vector3.up).normalized;
+
 
     }
 
@@ -128,7 +129,8 @@ public class PlayerMovement : MonoBehaviour
     public void UpdateMovementVal(Vector2 moveInputUpd)
     {
         moveInput = moveInputUpd;
-        
+        if (playerMan.anim.animator.GetCurrentAnimatorStateInfo(0).normalizedTime > 1f)
+            playerMan.anim.AnimationPlay("default", false, 0.1f);
     }
 
     public void Jump()
@@ -137,7 +139,6 @@ public class PlayerMovement : MonoBehaviour
         {
             rb.linearVelocity += Vector3.up * 5f;
             grounded = false;
-            FighterPlayerManager.OverTheTopEffects();
         }
     }
 
@@ -145,13 +146,15 @@ public class PlayerMovement : MonoBehaviour
     {
         if (isHolding && acceleration != accelerationRun && !playerMan.anim.rootAnimPlaying)
         {
-            playerMan.anim.AnimationPlay("dodge", true);
-            playerMan.anim.animator.SetFloat("speedZ", 3.6f);
             Vector3 lookDir = moveInput.y * Vector3.ProjectOnPlane(playerMan.cam.transform.forward, Vector3.up).normalized;
             lookDir += moveInput.x * Vector3.ProjectOnPlane(playerMan.cam.transform.right, Vector3.up).normalized;
             if (lookDir.magnitude == 0)
                 lookDir = transform.forward;
             transform.forward = lookDir;
+
+            playerMan.anim.AnimationPlay("dodge", true);
+            playerMan.anim.animator.SetFloat("speedZ", 3.6f);
+            
             playerMan.state = PlayerState.Dodge;
         }
         acceleration = isHolding ? accelerationRun : accelerationWalk;

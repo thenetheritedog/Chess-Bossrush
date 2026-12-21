@@ -8,10 +8,13 @@ public class AnimationManager : MonoBehaviour
     public Animator animator { get; private set; }
 
     public Vector3 rootMove;
+    public bool nextAttackAllowed;
+    public Vector3 setRotation;
 
     FighterPlayerManager player;
     Enemy enemy;
-    Weapon weapon;
+    [SerializeField] Weapon weapon;
+    [SerializeField] CapsuleCollider weaponCollider;
 
     
     void Start()
@@ -27,16 +30,21 @@ public class AnimationManager : MonoBehaviour
         animator = GetComponent<Animator>();
         rootAnimPlaying = false;
         animator.applyRootMotion = false;
+        weaponCollider = weapon.gameObject.GetComponent<CapsuleCollider>();
+        weaponCollider.enabled = false;
     }
 
     
     public void AnimationPlay(string animation, bool root = false, float transition = 0f)
     {
         TurnOffCollider();
+        setRotation = transform.forward;
+        nextAttackAllowed = false;
         if (transition == 0f)
             animator.Play(animation);
         else
             animator.CrossFade(animation, transition);
+        
         rootAnimPlaying = root;
         animator.applyRootMotion = root;
     }
@@ -48,19 +56,25 @@ public class AnimationManager : MonoBehaviour
     }
     public void TurnOnCollider()
     {
-        weapon.GetComponent<Collider>().enabled = true;
+
+        weaponCollider.enabled = true;
     }
 
     public void TurnOffCollider()
     {
-        weapon.GetComponent<Collider>().enabled = false;
+
+        weaponCollider.enabled = false;
+        nextAttackAllowed = true;
     }
     public void OnAnimatorMove()
     {
+        
         if (animator.deltaPosition.magnitude > 0)
         {
+            transform.forward = setRotation;
             rootAnimPlaying = true;
-            rootMove = animator.deltaPosition;
+            rootMove = animator.deltaPosition.magnitude * transform.forward;
+            
         }
         else
             rootMove = Vector3.zero;

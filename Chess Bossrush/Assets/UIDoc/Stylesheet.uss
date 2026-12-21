@@ -6,8 +6,8 @@
     -unity-text-align: upper-center;
     white-space: pre-wrap;
     -unity-font-definition: url("project://database/Assets/UIDoc/fonts/Notable/Notable-Regular.ttf?fileID=12800000&guid=4324eb6858c22b641b03a78fa9e55506&type=3#Notable-Regular");
-    -unity-text-outline-width: 3px;
-    -unity-text-outline-color: rgb(118, 176, 197);
+    -unity-text-outline-width: 5px;
+    -unity-text-outline-color: rgb(0, 0, 0);
     text-shadow: 0 5.3px 2.3px rgb(255, 0, 0);
 }
 

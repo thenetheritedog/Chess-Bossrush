@@ -95,7 +95,17 @@ public class BoardLogic : MonoBehaviour
         var result = promotion is null? chessEngine.TryMove(from,to) : chessEngine.TryMove(from,to,promotion.Value);
         if (result)
         {
-            
+            if (result.Applied?.Type == MoveType.CastleKingSide || result.Applied?.Type == MoveType.CastleQueenSide)
+            {
+                bool castleKingSide = result.Applied?.Type == MoveType.CastleKingSide;
+                int yLevel = blackTurn ? 8 : 1;
+                int xLevel = castleKingSide ? 8 : 1;
+                Position rookFrom = new Position(xLevel, yLevel);
+                Position rookTo = new Position(castleKingSide ? 6 : 4, yLevel);
+                equinBoardState[rookFrom.ToIndex()].MovePieceToSquare(transform.GetChild(rookTo.ToIndex()).transform.localPosition);
+                equinBoardState[rookTo.ToIndex()] = equinBoardState[rookFrom.ToIndex()];
+                equinBoardState[rookFrom.ToIndex()] = null;
+            }
 
             if (result.Applied?.CaptureSquare is Position cap)
             {
@@ -223,31 +233,8 @@ public class BoardLogic : MonoBehaviour
                         string whatToPick = piece.FenIndicator;
                         bool isItBlack = whatToPick == whatToPick.ToLower();
                         whatToPick = whatToPick.ToLower();
-                        GameObject instanceOfNewObj = new GameObject();
-                        switch (whatToPick)
-                        {
-                            case "p":
-                                instanceOfNewObj = Instantiate(pawn);
-                                break;
-                            case "b":
-                                instanceOfNewObj = Instantiate(bishop);
-                                break;
-                            case "n":
-                                instanceOfNewObj = Instantiate(knight);
-                                break;
-                            case "r":
-                                instanceOfNewObj = Instantiate(rook);
-                                break;
-                            case "q":
-                                instanceOfNewObj = Instantiate(queen);
-                                break;
-                            case "k":
-                                instanceOfNewObj = Instantiate(king);
-                                break;
-                            default:
-                                Debug.LogError("Error: Could not find the instance you were looking for (Maybe double check whether your names are correct?)");
-                                break;
-                        }
+                        GameObject instanceOfNewObj = LoadPiece(whatToPick);
+                        
                         instanceOfNewObj.GetComponent<Renderer>().material = isItBlack ? black : white;
                         instanceOfNewObj.transform.parent = transform.parent;
                         instanceOfNewObj.transform.localPosition = transform.GetChild(position.ToIndex()).localPosition;
@@ -257,6 +244,29 @@ public class BoardLogic : MonoBehaviour
                 }
             }
         }
+    }
+
+    GameObject LoadPiece(string whatToPick)
+    {
+        switch (whatToPick)
+        {
+            case "p":
+                return Instantiate(pawn);
+            case "b":
+                return Instantiate(bishop);
+            case "n":
+                return Instantiate(knight);
+            case "r":
+                return Instantiate(rook);
+            case "q":
+                return Instantiate(queen);
+            case "k":
+                return Instantiate(king);
+            default:
+                Debug.LogError("Error: Could not find the instance you were looking for (Maybe double check whether your names are correct?)");
+                break;
+        }
+        return null;
     }
     public static IEnumerator OverTheTopEffects()
     {

@@ -35,7 +35,7 @@ public class FightingInput : MonoBehaviour
     public void OnAttack(InputValue inputVal)
     {
         if (playerManager.move.grounded && playerManager.state != PlayerState.Dead)
-            playerManager.weapon.AttackBehavior();
+            playerManager.AttackBehavior();
     }
 
     public void OnSprint(InputValue inputVal)

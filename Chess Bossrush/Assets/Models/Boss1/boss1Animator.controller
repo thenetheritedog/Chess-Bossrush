@@ -196,8 +196,7 @@ AnimatorState:
   m_CycleOffset: 0
   m_Transitions:
   - {fileID: -2827898185714583684}
-  m_StateMachineBehaviours:
-  - {fileID: -798189583168143783}
+  m_StateMachineBehaviours: []
   m_Position: {x: 50, y: 50, z: 0}
   m_IKOnFeet: 0
   m_WriteDefaultValues: 1
@@ -287,8 +286,7 @@ AnimatorState:
   m_CycleOffset: 0
   m_Transitions:
   - {fileID: 7443180279372852772}
-  m_StateMachineBehaviours:
-  - {fileID: 2224082173576915814}
+  m_StateMachineBehaviours: []
   m_Position: {x: 50, y: 50, z: 0}
   m_IKOnFeet: 0
   m_WriteDefaultValues: 1
@@ -338,19 +336,6 @@ AnimatorStateTransition:
   m_InterruptionSource: 0
   m_OrderedInterruption: 1
   m_CanTransitionToSelf: 1
---- !u!114 &-798189583168143783
-MonoBehaviour:
-  m_ObjectHideFlags: 1
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c313de64111acec4eb636ffa5e15168f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  removeRootMotion: 0
 --- !u!1102 &-727705350031695720
 AnimatorState:
   serializedVersion: 6
@@ -587,19 +572,6 @@ AnimatorState:
   m_MirrorParameter: 
   m_CycleOffsetParameter: 
   m_TimeParameter: 
---- !u!114 &2224082173576915814
-MonoBehaviour:
-  m_ObjectHideFlags: 1
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c313de64111acec4eb636ffa5e15168f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  removeRootMotion: 0
 --- !u!1102 &2278530802101083561
 AnimatorState:
   serializedVersion: 6
@@ -657,7 +629,7 @@ AnimatorStateMachine:
     m_Position: {x: 680, y: -190, z: 0}
   - serializedVersion: 1
     m_State: {fileID: -7911928006633749199}
-    m_Position: {x: 730, y: -80, z: 0}
+    m_Position: {x: 720, y: -80, z: 0}
   - serializedVersion: 1
     m_State: {fileID: 2060588786381744656}
     m_Position: {x: 590, y: 30, z: 0}
