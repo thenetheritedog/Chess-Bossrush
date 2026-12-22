@@ -30,17 +30,18 @@ Go to releases unzip and download the file. Once there execute the EXE file to p
 
 In both fighting section and chess section P will return you to title screen
 
-Chess section
-     - Click to move piece
-     - Click on a piece that shows up to promote to said piece
-Fighting section
-     - WASD to move
-     - Left click to attack
-     - Right click to block/parry
-     - Middle click to lock on
-     - Space to jump
-     - Shift to Dodge and run
-     - Running and attacking alongside attacking multiple times yields different results then just attacking
+## Chess section
+- Click to move piece
+- Click on a piece that shows up to promote to said piece
+
+## Fighting section
+- WASD to move
+- Left click to attack
+- Right click to block/parry
+- Middle click to lock on
+- Space to jump
+- Shift to Dodge and run
+- Running and attacking alongside attacking multiple times yields different results then just attacking
 
 # Help Received
 Thanks Equin for the chess engine used to run the chess part, while yes I did design my own beforehand I am currently using yours in the current build due to you being in the works of making a bot alongside it
