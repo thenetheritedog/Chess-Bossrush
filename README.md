@@ -21,13 +21,31 @@ Me giving up after a road block
 
 Me not having enough free time to finish
 
-Won't know how to make chess bot
-
 Any ideas that I have are too much
 
 # How to run
-Go to releases unzip and download the file. Once there execute the EXE file to play! Controls in main menu of game
+Go to releases unzip and download the file. Once there execute the EXE file to play!
 
+# Controls
+
+In both fighting section and chess section P will return you to title screen
+
+Chess section
+     - Click to move piece
+     - Click on a piece that shows up to promote to said piece
+Fighting section
+     - WASD to move
+     - Left click to attack
+     - Right click to block/parry
+     - Middle click to lock on
+     - Space to jump
+     - Shift to Dodge and run
+     - Running and attacking alongside attacking multiple times yields different results then just attacking
+
+# Help Received
+Thanks Equin for the chess engine used to run the chess part, while yes I did design my own beforehand I am currently using yours in the current build due to you being in the works of making a bot alongside it
+Here's the engine repo
+https://github.com/HeyItsEquin/ChessEngine
 
 <img width="1024" height="856" alt="image3" src="https://github.com/user-attachments/assets/6d02f785-56a8-476f-9f93-72c8464d84e3" />
 
