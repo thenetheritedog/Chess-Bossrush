@@ -129,7 +129,7 @@ public class BoardLogic : MonoBehaviour
                 StartCoroutine(OverTheTopEffects());
                 destroyParticles.transform.position = transform.GetChild(to.ToIndex()).transform.position;
             }
-            StartCoroutine(equinBoardState[to.ToIndex()].DoThePromoteAnimation());
+
             if (result.Applied.Value.Type == MoveType.EnPassant)
             {
                 lightning.Play();
@@ -138,6 +138,7 @@ public class BoardLogic : MonoBehaviour
                 coolEffect3.Play();
                 StartCoroutine(OverTheTopEffects());
                 destroyParticles.transform.position = transform.GetChild(to.ToIndex()).transform.position;
+                equinBoardState[to.ToIndex()].isSelectedRightNow = false;
                 StartCoroutine(equinBoardState[to.ToIndex()].DoThePromoteAnimation());
             }
             blackTurn = !blackTurn;

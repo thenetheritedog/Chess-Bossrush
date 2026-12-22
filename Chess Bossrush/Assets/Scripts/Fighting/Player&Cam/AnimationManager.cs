@@ -4,33 +4,26 @@ using UnityEngine;
 public class AnimationManager : MonoBehaviour
 {
     public bool rootAnimPlaying { get; private set; }
-
+    public bool newAnimationPlaying;
+    public bool nextAttackAllowed;
     public Animator animator { get; private set; }
 
     public Vector3 rootMove;
-    public bool nextAttackAllowed;
+    
     public Vector3 setRotation;
 
-    FighterPlayerManager player;
-    Enemy enemy;
+ 
     [SerializeField] Weapon weapon;
     [SerializeField] CapsuleCollider weaponCollider;
 
     
     void Start()
     {
-        player = GetComponent<FighterPlayerManager>();
-        if (player == null)
-        {
-            enemy = GetComponent<Enemy>();
-            weapon = enemy.weapon;
-        }
-        else
-            weapon = player.weapon;
+
         animator = GetComponent<Animator>();
         rootAnimPlaying = false;
         animator.applyRootMotion = false;
-        weaponCollider = weapon.gameObject.GetComponent<CapsuleCollider>();
+
         weaponCollider.enabled = false;
     }
 

@@ -9,6 +9,10 @@ public class CameraManager : MonoBehaviour
     [SerializeField] LayerMask defaultMask;
     [SerializeField] LayerMask entity;
 
+    [SerializeField] AnimationCurve moveTo;
+    Vector3 oldLookingDir;
+    float elapsedTime;
+
     public bool lockingOn;
 
     FighterPlayerManager player;
@@ -19,6 +23,8 @@ public class CameraManager : MonoBehaviour
     GameObject rotateObj;
 
     Vector3 cameraBasePos;
+
+    
 
     Enemy lockOnTarget;
 
@@ -31,6 +37,7 @@ public class CameraManager : MonoBehaviour
 
     private void Update()
     {
+
         Vector3 lookDir = transform.rotation * cameraBasePos;
         if (Physics.SphereCast(transform.position, 0.5f, lookDir.normalized, out RaycastHit hit, cameraBasePos.magnitude, defaultMask))
         {
@@ -44,12 +51,21 @@ public class CameraManager : MonoBehaviour
 
         transform.position = Vector3.Lerp(transform.position, player.transform.position + Vector3.up * 1.5f, 15f * Time.deltaTime);
         if (lockingOn && lockOnTarget != null)
-            transform.forward = lockOnTarget.transform.position - transform.position + 1.5f * Vector3.up;
-        if (Time.timeScale == 0.1f)
         {
-            transform.forward += transform.right * Mathf.Sin(100 * Time.time)/100;
-            transform.forward += transform.up * Mathf.Cos(100 * Time.time + 3f)/100;
+            transform.forward = lockOnTarget.transform.position - transform.position + 1.5f * Vector3.up;
+            if (elapsedTime < 0.15f)
+            {
+                transform.forward = Vector3.LerpUnclamped(oldLookingDir,transform.forward,moveTo.Evaluate(elapsedTime));
+                elapsedTime += Time.deltaTime;
+            }
         }
+        Camera.main.transform.forward = rotateObj.transform.forward;
+        if (Time.timeScale != 1f)
+        {
+            Camera.main.transform.forward += rotateObj.transform.right * Mathf.Sin(100 * Time.time)/50;
+            Camera.main.transform.forward += rotateObj.transform.up * Mathf.Cos(100 * Time.time + 3f)/50;
+        }
+
     }
     public void MoveCamera(Vector2 moved)
     {
@@ -90,12 +106,15 @@ public class CameraManager : MonoBehaviour
         if (lockOnTarget == null || lockingOn)
             lockingOn = false;
         else
+        {
             lockingOn = true;
-
+            elapsedTime = 0f;
+            oldLookingDir = transform.forward;
+        }
         rotateX = transform.eulerAngles.x;
         rotateY = transform.eulerAngles.y;
-        if (rotateY > 180)
-            rotateY -= 360;
+        if (rotateX > 160)
+            rotateX -= 360;
     }
 
 }

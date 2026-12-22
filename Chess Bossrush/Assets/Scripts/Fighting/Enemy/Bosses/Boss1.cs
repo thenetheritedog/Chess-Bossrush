@@ -14,13 +14,13 @@ public class Boss1 : Enemy
 
     [SerializeField] BossStates bossState = BossStates.None;
 
-
     protected override void SwitchStates()
     {
         base.SwitchStates();
         if (willingToChange)
         {
-            anim.animator.SetBool("attacks", currentState == EnemyBaseState.Attacking);
+            if (currentState == EnemyBaseState.Attacking)
+                anim.animator.SetTrigger("attacking");
             StartCoroutine(RandomizeAction());
         }
     }

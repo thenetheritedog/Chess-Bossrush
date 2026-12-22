@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Threading;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -32,7 +33,10 @@ public class FighterPlayerManager : MonoBehaviour
     [SerializeField] Attacks attack4;
     [SerializeField] Attacks attack5;
     [SerializeField] Attacks dashAttack;
+    [SerializeField] Combo[] combos;
     public Attacks currentAttack;
+    [SerializeField] Combo currentCombo;
+    [SerializeField] int attackOnInCombo;
 
     float health;
     float poise = 0;
@@ -54,11 +58,7 @@ public class FighterPlayerManager : MonoBehaviour
         move = GetComponent<PlayerMovement>();
         anim = GetComponent<AnimationManager>();
         health = healthMax;
-        attack1.playAfter = attack2;
-        attack2.playAfter = attack3;
-        attack3.playAfter = attack4;
-        attack4.playAfter = attack5;
-        attack5.playAfter = attack1;
+        
     }
 
     private void Update()
@@ -142,7 +142,7 @@ public class FighterPlayerManager : MonoBehaviour
         {
             Weapon weaponEnemy = other.gameObject.GetComponent<Weapon>();
             Enemy enemy = weaponEnemy.transform.root.gameObject.GetComponent<Enemy>();
-            move.rb.linearVelocity = Vector3.Project(other.transform.position - transform.position, Vector3.up).normalized * 5;
+            move.rb.linearVelocity = Vector3.Project(transform.position - other.transform.position, Vector3.up).normalized * 5;
             if (state == PlayerState.Parry)
             {
                 anim.animator.SetFloat("parryAmount", -.2f);
@@ -163,6 +163,7 @@ public class FighterPlayerManager : MonoBehaviour
                 AudioClipTemp.PlayAudio(block, transform.position);
                 health -= weaponEnemy.damageDealt / 2;
                 poise += weaponEnemy.poiseDealt / 2;
+                weaponEnemy.hitParticle.Emit(70);
             }
             else
             {
@@ -230,18 +231,21 @@ public class FighterPlayerManager : MonoBehaviour
         
         if (anim.rootAnimPlaying)
         {
+            if (anim.newAnimationPlaying)
+                attackOnInCombo = currentCombo.UpdateCombo(attackOnInCombo);
+            anim.newAnimationPlaying = false;
             anim.animator.SetTrigger("attacking");
         }
-        if (currentAttack.playAfter != null && anim.nextAttackAllowed)
+        else
         {
+            attackOnInCombo = 0;
+            currentCombo = combos[0];
+        }
+        
+        if (anim.nextAttackAllowed)
             crossfade = true;
-            currentAttack = currentAttack.playAfter;
-        }
-        if (state != PlayerState.Attack)
-        {
-            crossfade = false;
-            currentAttack = attack1;
-        }
+
+        currentAttack = currentCombo.attacksInCombo[attackOnInCombo];
         anim.animator.SetFloat("parryAmount", -0.2f);
         parryTime = 1 / 5f;
         if (state == PlayerState.Running)
@@ -260,7 +264,7 @@ public class FighterPlayerManager : MonoBehaviour
     public void Parried()
     {
         poise += currentAttack.poiseDamage / 4;
-        poise = Mathf.Clamp01(poise);
+        poise = Mathf.Clamp(poise,0,poiseMax);
         if (recoverCourtine != null)
             StopCoroutine(recoverCourtine);
         recoverCourtine = StartCoroutine(PoiseGoDown());

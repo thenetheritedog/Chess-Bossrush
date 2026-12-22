@@ -1,0 +1,9 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="False">
+    <Style src="project://database/Assets/UIDoc/Stylesheet.uss?fileID=7433441132597879392&amp;guid=51bb85bde2cbe894e9dc2cb680bff215&amp;type=3#Stylesheet" />
+    <ui:VisualElement name="ROOT" style="flex-grow: 1; flex-direction: row; align-items: auto; align-content: center; justify-content: center; align-self: auto;">
+        <ui:VisualElement class="visualElement" style="flex-grow: 1; width: 308px; height: 93%; align-self: center; margin-top: 2%; margin-right: 2%; margin-bottom: 2%; margin-left: 2%; align-items: flex-start; background-color: rgb(88, 68, 209);" />
+        <ui:VisualElement style="flex-grow: 1; flex-direction: column; align-self: flex-start;">
+            <ui:Label text="Result" class="label" style="-unity-text-align: middle-center;" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

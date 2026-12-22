@@ -3,47 +3,40 @@ using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
 
-public class TitleScript : MonoBehaviour
+public class TitleScript : MenuScript
 {
-    UIDocument uiDoc;
-    VisualElement root;
+    VisualElement overview;
+    Button continueButton;
+    Button fight;
     Button chess;
-    Button fightingTest;
     Button quit;
 
-    private void Start()
-    {
-        Application.targetFrameRate = 60;
-    }
-    void OnEnable()
+    protected override void OnRootReady()
     {
         UnityEngine.Cursor.lockState = CursorLockMode.None;
-
-
-        uiDoc = GetComponent<UIDocument>();
-        root = uiDoc.rootVisualElement;
-        chess = root.Q<Button>("Chess");
-        fightingTest = root.Q<Button>("Fight");
-        quit = root.Q<Button>("Quit");
-
-
-        chess.RegisterCallback<ClickEvent>(OnChessClicked);
-        fightingTest.RegisterCallback<ClickEvent>(OnFightClicked);
-        quit.RegisterCallback<ClickEvent>(OnQuit);
+        continueButton.RegisterCallback<ClickEvent>(RemoveOverview);
+        fight.RegisterCallback<ClickEvent>(LoadSceneNeeded);
+        chess.RegisterCallback<ClickEvent>(LoadSceneNeeded);
+        quit.RegisterCallback<ClickEvent>(Quit);
     }
 
-    private void OnChessClicked(ClickEvent evt)
+    void RemoveOverview(ClickEvent evt)
     {
-        SceneManager.LoadScene(1);
+        overview.visible = false;
     }
 
-    private void OnFightClicked(ClickEvent evt)
+    void LoadSceneNeeded(ClickEvent evt)
     {
-        SceneManager.LoadScene(2);
+        if (evt.currentTarget == fight)
+        {
+            SceneManager.LoadScene("MovementTesting");
+        }
+        else
+            SceneManager.LoadScene("ChessNew");
     }
-    private void OnQuit(ClickEvent evt) 
+
+    void Quit(ClickEvent evt)
     {
         Application.Quit();
     }
-    // Update is called once per frame
 }

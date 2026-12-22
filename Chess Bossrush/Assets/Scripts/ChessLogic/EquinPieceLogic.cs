@@ -136,10 +136,13 @@ public class EquinPieceLogic : MonoBehaviour
 
     public IEnumerator DoThePromoteAnimation()
     {
+        Debug.Log("PromoteAnimationInbound");
+        
         boardLogic = FindAnyObjectByType<BoardLogic>();
         elapsedDuration = 0f;
         moveCurve = boardLogic.promoteUpmove;
         yield return new WaitUntil(() => isSelectedRightNow);
+        Debug.Log("ended :3");
         moveCurve = boardLogic.moveCurve;
 
     }

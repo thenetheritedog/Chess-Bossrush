@@ -37,7 +37,7 @@ public class Weapon : MonoBehaviour
             enemy.weapon = this;
         }
 
-        hitParticle = GetComponent<ParticleSystem>();
+
     }
 
 }
@@ -49,19 +49,16 @@ public class Attacks
     public string animation;
     public float damage;
     public float poiseDamage;
-    public Attacks playAfter;
-    public float cooldownTime;
     public bool grab;
-    public bool onCoolDown = false;
 
 
-    Attacks(string animationPlay, float damageAmount, float poiseDamageAmount, float cooldownSet = 0f, bool grabSet = false)
+    Attacks(string animationPlay, float damageAmount, float poiseDamageAmount, bool grabSet = false)
     {
         animation = animationPlay;
         damage = damageAmount;
         poiseDamage = poiseDamageAmount;
         grab = grabSet;
-        cooldownTime = cooldownSet;
+
     }
 
     public string UseValues(Weapon weapon)
@@ -71,6 +68,30 @@ public class Attacks
 
         return animation;
     }
+}
 
-    
+[System.Serializable]
+
+public class Combo
+{
+    public Attacks[] attacksInCombo;
+    public float cooldownTime;
+    public bool onCoolDown;
+
+    public IEnumerator CoolDown()
+    {
+        onCoolDown = true;
+        yield return new WaitForSeconds(cooldownTime);
+        onCoolDown = false;
+    }
+
+    public int UpdateCombo(int atkUpdate)
+    {
+        if (atkUpdate >= attacksInCombo.Length)
+        {
+            Debug.Log("ComboEnded");
+            return 0;
+        }
+        return atkUpdate++;
+    }
 }

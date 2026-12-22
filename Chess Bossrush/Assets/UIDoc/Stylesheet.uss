@@ -9,6 +9,8 @@
     -unity-text-outline-width: 5px;
     -unity-text-outline-color: rgb(0, 0, 0);
     text-shadow: 0 5.3px 2.3px rgb(255, 0, 0);
+    align-self: auto;
+    align-content: auto;
 }
 
 .button {

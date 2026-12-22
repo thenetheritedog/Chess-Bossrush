@@ -9,5 +9,10 @@
             <ui:Button text="Chess" name="Chess" class="button label text" />
             <ui:Button text="Quit" name="Quit" class="button label text" />
         </ui:VisualElement>
+        <ui:VisualElement name="Overview" class="label" style="flex-grow: 1; position: absolute; margin-top: 0%; margin-right: 0%; margin-bottom: 0%; margin-left: 0%; border-top-left-radius: 91px; border-top-right-radius: 91px; border-bottom-right-radius: 91px; border-bottom-left-radius: 91px; border-top-width: 0; border-right-width: 0; border-bottom-width: 0; border-left-width: 0; -unity-text-align: upper-center; background-color: rgb(0, 0, 0); justify-content: space-evenly; align-self: center; align-content: center; min-width: 100%; min-height: 100%; align-items: center; width: 0%; height: 0%; flex-shrink: 0; flex-direction: column; top: auto; opacity: 1; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0; left: auto; bottom: auto; right: auto; scale: 0.95 0.95;">
+            <ui:Label text="QUICK OVERVIEW" class="label" style="text-shadow: 0 5.3px 2.3px rgba(255, 0, 0, 0);" />
+            <ui:Label text="(Warning game may contain effects that may be too much for some to handle)&#10;&#10;To return here click P on your keyboard, beating a boss will move you onto the next one until there are no more left&#10;&#10;There is a chess section that will have an actual boss soon&#10;Controls are in the read me on the github page." class="label" style="font-size: 55px; -unity-text-outline-width: 2px; text-shadow: 0 0 -16.7px rgba(255, 0, 0, 0);" />
+            <ui:Button text="Continue" name="ContinueButton" class="button" style="max-width: none; max-height: none; width: initial; height: initial; flex-grow: 1; flex-shrink: 1; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0; align-self: center; text-shadow: 0 5.3px 2.3px rgba(255, 0, 0, 0);" />
+        </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

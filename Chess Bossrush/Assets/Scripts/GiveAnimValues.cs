@@ -7,14 +7,15 @@ public class GiveAnimValues : StateMachineBehaviour
     {
         if (animator.GetComponent<AnimationManager>() != null)
         {
+            AnimationManager animationManager = animator.GetComponent<AnimationManager>();
             if (removeRootMotion)
-                animator.GetComponent<AnimationManager>().RemoveRootMotion();
+                animationManager.RemoveRootMotion();
             animator.rootPosition = Vector3.zero;
-            animator.GetComponent<AnimationManager>().nextAttackAllowed = false;
+            animationManager.nextAttackAllowed = false;
         }
 
 
-        animator.SetBool("attacks", false);
+        animator.ResetTrigger("attacking");
 
     }
 
