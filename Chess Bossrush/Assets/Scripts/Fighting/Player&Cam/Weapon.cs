@@ -87,11 +87,13 @@ public class Combo
 
     public int UpdateCombo(int atkUpdate)
     {
-        if (atkUpdate >= attacksInCombo.Length)
+        atkUpdate += 1;
+        if (atkUpdate < attacksInCombo.Length)
         {
-            Debug.Log("ComboEnded");
-            return 0;
+            return atkUpdate;
         }
-        return atkUpdate++;
+        Debug.Log("ComboEnded");
+        return 0;
+        
     }
 }

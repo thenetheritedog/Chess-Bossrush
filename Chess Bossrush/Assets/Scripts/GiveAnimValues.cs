@@ -12,6 +12,7 @@ public class GiveAnimValues : StateMachineBehaviour
                 animationManager.RemoveRootMotion();
             animator.rootPosition = Vector3.zero;
             animationManager.nextAttackAllowed = false;
+            animationManager.newAnimationPlaying = true;
         }
 
 

@@ -27,11 +27,6 @@ public class FighterPlayerManager : MonoBehaviour
     [SerializeField] Volume overTheTop;
 
     [Header("Attacks")]
-    [SerializeField] Attacks attack1;
-    [SerializeField] Attacks attack2;
-    [SerializeField] Attacks attack3;
-    [SerializeField] Attacks attack4;
-    [SerializeField] Attacks attack5;
     [SerializeField] Attacks dashAttack;
     [SerializeField] Combo[] combos;
     public Attacks currentAttack;
@@ -43,7 +38,7 @@ public class FighterPlayerManager : MonoBehaviour
     float parryTime = 12 / 60f;
 
     bool poiseRecover = true;
-    
+
 
     public PlayerState state;
 
@@ -58,7 +53,7 @@ public class FighterPlayerManager : MonoBehaviour
         move = GetComponent<PlayerMovement>();
         anim = GetComponent<AnimationManager>();
         health = healthMax;
-        
+
     }
 
     private void Update()
@@ -82,11 +77,10 @@ public class FighterPlayerManager : MonoBehaviour
 
     }
 
-
     public void Parry(bool hold)
     {
 
-        if (hold && move.grounded && (!anim.rootAnimPlaying|| anim.animator.GetCurrentAnimatorStateInfo(0).normalizedTime > 1f))
+        if (hold && move.grounded && (!anim.rootAnimPlaying || anim.animator.GetCurrentAnimatorStateInfo(0).normalizedTime > 1f))
         {
             if (parryCorutine != null)
                 StopCoroutine(parryCorutine);
@@ -105,33 +99,52 @@ public class FighterPlayerManager : MonoBehaviour
             stopBlockingCorutine = StartCoroutine(StopBlocking());
 
     }
+    public void Parried()
+    {
+        poise += currentAttack.poiseDamage / 4;
+        poise = Mathf.Clamp(poise, 0, poiseMax);
+        if (recoverCourtine != null)
+            StopCoroutine(recoverCourtine);
+        recoverCourtine = StartCoroutine(PoiseGoDown());
+    }
+    public void AttackBehavior()
+    {
+        StopAllCoroutines();
+        bool crossfade = false;
 
-    IEnumerator StopBlocking()
-    {
-        anim.animator.SetBool("blocking", false);
-        try
+        if (anim.rootAnimPlaying)
         {
-            yield return new WaitForSeconds(1f);
-            anim.animator.SetFloat("parryAmount", 1f);
-            parryTime = .2f;
+            if (anim.newAnimationPlaying)
+                attackOnInCombo = currentCombo.UpdateCombo(attackOnInCombo);
+            anim.newAnimationPlaying = false;
+            Debug.Log(attackOnInCombo);
+            anim.animator.SetTrigger("attacking");
         }
-        finally { }
+        else
+        {
+            attackOnInCombo = 0;
+            currentCombo = combos[0];
+        }
+
+        if (anim.nextAttackAllowed)
+            crossfade = true;
+
+        currentAttack = currentCombo.attacksInCombo[attackOnInCombo];
+        anim.animator.SetFloat("parryAmount", -0.2f);
+        parryTime = 1 / 5f;
+        if (state == PlayerState.Running || state == PlayerState.Dodge)
+            currentAttack = dashAttack;
+        if (!anim.rootAnimPlaying || crossfade)
+        {
+            anim.AnimationPlay(currentAttack.UseValues(weapon), true, crossfade ? .05f : 0f);
+            anim.nextAttackAllowed = false;
+        }
+
+
+        state = PlayerState.Attack;
+
     }
 
-    IEnumerator ParryAmount()
-    {
-        Debug.Log(parryTime);
-        try
-        {
-            yield return new WaitForSeconds(parryTime);
-            state = PlayerState.Block;
-        }
-        finally { }
-    }
-    public void BlockingNow()
-    {
-        state = PlayerState.Block;
-    }
     private void OnTriggerEnter(Collider other)
     {
         if (other.GetComponent<Weapon>() == null)
@@ -197,14 +210,11 @@ public class FighterPlayerManager : MonoBehaviour
             }
         }
     }
-
-
     public IEnumerator GoBackToMenu()
     {
         yield return new WaitForSeconds(14f);
         SceneManager.LoadScene(0);
     }
-
     IEnumerator PoiseGoDown()
     {
         poiseRecover = false;
@@ -215,7 +225,27 @@ public class FighterPlayerManager : MonoBehaviour
         }
         finally { }
     }
-
+    IEnumerator StopBlocking()
+    {
+        anim.animator.SetBool("blocking", false);
+        try
+        {
+            yield return new WaitForSeconds(1f);
+            anim.animator.SetFloat("parryAmount", 1f);
+            parryTime = .2f;
+        }
+        finally { }
+    }
+    IEnumerator ParryAmount()
+    {
+        Debug.Log(parryTime);
+        try
+        {
+            yield return new WaitForSeconds(parryTime);
+            state = PlayerState.Block;
+        }
+        finally { }
+    }
     public static IEnumerator OverTheTopEffects()
     {
         Time.timeScale = 0.05f;
@@ -223,52 +253,7 @@ public class FighterPlayerManager : MonoBehaviour
         Time.timeScale = 1f;
 
     }
-
-    public void AttackBehavior()
-    {
-        StopAllCoroutines();
-        bool crossfade = false;
-        
-        if (anim.rootAnimPlaying)
-        {
-            if (anim.newAnimationPlaying)
-                attackOnInCombo = currentCombo.UpdateCombo(attackOnInCombo);
-            anim.newAnimationPlaying = false;
-            anim.animator.SetTrigger("attacking");
-        }
-        else
-        {
-            attackOnInCombo = 0;
-            currentCombo = combos[0];
-        }
-        
-        if (anim.nextAttackAllowed)
-            crossfade = true;
-
-        currentAttack = currentCombo.attacksInCombo[attackOnInCombo];
-        anim.animator.SetFloat("parryAmount", -0.2f);
-        parryTime = 1 / 5f;
-        if (state == PlayerState.Running)
-            currentAttack = dashAttack;
-        if (!anim.rootAnimPlaying || crossfade)
-        {
-            anim.AnimationPlay(currentAttack.UseValues(weapon), true, crossfade ? .05f : 0f);
-            anim.nextAttackAllowed = false;
-        }
-            
-
-        state = PlayerState.Attack;
-
-    }
-
-    public void Parried()
-    {
-        poise += currentAttack.poiseDamage / 4;
-        poise = Mathf.Clamp(poise,0,poiseMax);
-        if (recoverCourtine != null)
-            StopCoroutine(recoverCourtine);
-        recoverCourtine = StartCoroutine(PoiseGoDown());
-    }
+   
 }
 public enum PlayerState
 {
