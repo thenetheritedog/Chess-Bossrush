@@ -75,7 +75,7 @@ public class EquinPieceLogic : MonoBehaviour
 
     private void Update()
     {
-        elapsedDuration += Time.deltaTime * 6;
+        elapsedDuration += Time.deltaTime * 600;
         if (moveCurve == boardLogic.promoteUpmove)
         {
             elapsedDuration -= Time.deltaTime * 5f;

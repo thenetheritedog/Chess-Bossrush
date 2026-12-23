@@ -50,7 +50,7 @@ public class BoardLogic : MonoBehaviour
     Engine chessEngine = Engine.CreateNewGame();
 
     string relayFEN;
-
+    [SerializeField] EnemyBot enemyBot;
 
     Vector3 upgradeShowDefaultPlace;
 
@@ -64,7 +64,8 @@ public class BoardLogic : MonoBehaviour
 
         upgradeShowDefaultPlace = upgradeShow.transform.position;
         upgradeShow.transform.position = upgradeShowDefaultPlace + Vector3.left * 10;
-        
+
+        enemyBot.MakeMove(chessEngine);
 
     }
 
@@ -154,8 +155,11 @@ public class BoardLogic : MonoBehaviour
         else
         {
             upgradeShow.transform.position = upgradeShowDefaultPlace - Vector3.right * 10;
+            if (chessEngine.Status != GameStatus.Finished)
+                enemyBot.MakeMove(chessEngine);
             return false;
         }
+        
     }
 
     public void RemoveAllLitUpSquares()
@@ -184,8 +188,7 @@ public class BoardLogic : MonoBehaviour
         }
         else
         {
-            endGameScreen.enabled = true;
-            winText.text = "Stalemate";
+            RematchGame();
         }
     }
 

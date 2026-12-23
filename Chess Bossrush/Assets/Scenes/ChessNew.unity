@@ -779,6 +779,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fb0710b3312a5bb44be9327cd271ec4f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  board: {fileID: 1781529982}
 --- !u!1 &708689636
 GameObject:
   m_ObjectHideFlags: 0
@@ -2064,7 +2065,7 @@ PrefabInstance:
       objectReference: {fileID: 1787276035}
     - target: {fileID: 3576740679843618006, guid: 07e3fc902c781d44b8ce54ca74b1c480, type: 3}
       propertyPath: m_VersionIndex
-      value: 351
+      value: 354
       objectReference: {fileID: 0}
     - target: {fileID: 4674940012257057727, guid: 07e3fc902c781d44b8ce54ca74b1c480, type: 3}
       propertyPath: m_LocalRotation.w
@@ -2090,6 +2091,10 @@ PrefabInstance:
       propertyPath: winText
       value: 
       objectReference: {fileID: 1450081364}
+    - target: {fileID: 5077617616429114740, guid: 07e3fc902c781d44b8ce54ca74b1c480, type: 3}
+      propertyPath: enemyBot
+      value: 
+      objectReference: {fileID: 659117696}
     - target: {fileID: 5077617616429114740, guid: 07e3fc902c781d44b8ce54ca74b1c480, type: 3}
       propertyPath: upgradeShow
       value: 
