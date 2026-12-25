@@ -100,7 +100,7 @@ public class BoardLogic : MonoBehaviour, IDataPersistence
 
     public bool UpdateBoardPos(Position from, Position to, PieceType? promotion = null) 
     {
-        Debug.Log("updating");
+ 
         var result = promotion is null? ChessEngine.TryMove(from,to) : ChessEngine.TryMove(from,to,promotion.Value);
         if (result)
         {

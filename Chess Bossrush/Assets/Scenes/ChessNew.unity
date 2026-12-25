@@ -944,7 +944,7 @@ PrefabInstance:
       objectReference: {fileID: 988699301}
     - target: {fileID: 3576740679843618006, guid: 07e3fc902c781d44b8ce54ca74b1c480, type: 3}
       propertyPath: m_VersionIndex
-      value: 360
+      value: 366
       objectReference: {fileID: 0}
     - target: {fileID: 5077617616429114740, guid: 07e3fc902c781d44b8ce54ca74b1c480, type: 3}
       propertyPath: enemyBot

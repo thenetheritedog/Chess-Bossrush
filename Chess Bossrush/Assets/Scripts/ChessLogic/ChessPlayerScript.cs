@@ -12,16 +12,26 @@ public class ChessPlayerScript : MonoBehaviour
     [SerializeField] bool isPromotion = false;
     Position promotionSquare;
 
+    
     [SerializeField] LayerMask boardLayer;
+
+    Vector3 mouseMoveCam;
     private void Start()
     {
+        Debug.Log(typeof(ChessEngine.Core.Engine).Assembly.GetName().Version);
         Application.targetFrameRate = 60;
+    }
+
+    private void Update()
+    {
+        transform.forward = new Vector3(Mathf.Sin(Time.time/5f) / 250f, Mathf.Cos(Time.time / 1.23f + 1.2151f)/200f,1f);
+        transform.forward += mouseMoveCam;
     }
     public void FindPiece()
     {
         EquinPieceLogic pieceOld = pieceUsing;
         isPromotion = false;
-        if (Physics.Raycast(Camera.main.ScreenPointToRay(mousePos), out RaycastHit hit, 15f))
+        if (Physics.Raycast(Camera.main.ScreenPointToRay(mousePos), out RaycastHit hit, 15f) && !board.blackTurn)
         {
             
             if (hit.collider.GetComponent<EquinPieceLogic>() != null)
@@ -101,5 +111,11 @@ public class ChessPlayerScript : MonoBehaviour
 
             }
         }
+        float xDir = mousePos.x / Screen.width - .5f;
+        float yDir = mousePos.y / Screen.height - .5f;
+            
+        Vector3 moveCameraThing = new Vector2(xDir, yDir) * 2f;
+        mouseMoveCam = Vector3.Lerp(moveCameraThing,moveCameraThing.normalized, moveCameraThing.magnitude)/50f;
+        
     }
 }
