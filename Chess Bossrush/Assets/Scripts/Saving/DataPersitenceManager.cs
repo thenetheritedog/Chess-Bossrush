@@ -8,11 +8,12 @@ using UnityEngine;
 
 public class DataPersitenceManager : MonoBehaviour 
 {
+    [SerializeField] string fileName;
     private GameData gameData;
-    private List<IDataPersistence> dataPersitenceObjects;
+    List<IDataPersistence> dataPersitenceObjects;
 
     public static DataPersitenceManager instance { get; private set; }
-
+    FileDataHandler fileDataHandler;
 
     private void Awake()
     {
@@ -23,16 +24,21 @@ public class DataPersitenceManager : MonoBehaviour
 
     private void Start()
     {
+        this.fileDataHandler = new FileDataHandler(Application.persistentDataPath, fileName);
         this.dataPersitenceObjects = FindAllDataPersistenceObjects();
         LoadGame();
     }
     public void NewGame()
     {
         gameData = new GameData();
+        this.LoadGame();
     }
 
     public void LoadGame()
     {
+
+        this.gameData = fileDataHandler.Load();
+
         if (gameData == null)
         {
             Debug.Log("Nothing was found creating new game");
@@ -43,6 +49,8 @@ public class DataPersitenceManager : MonoBehaviour
         {
             dataPersistenceObj.LoadData(gameData);
         }
+
+        Debug.Log(gameData.savedFENGame);
     }
 
     public void SaveGame()
@@ -51,6 +59,8 @@ public class DataPersitenceManager : MonoBehaviour
         {
             dataPersistenceObj.SaveData(ref gameData);
         }
+        Debug.Log($"The Position Saved = {gameData.savedFENGame}");
+        fileDataHandler.Save(gameData);
     }
 
     private List<IDataPersistence> FindAllDataPersistenceObjects()

@@ -3,22 +3,27 @@ using ChessEngine.Core;
 using System.Linq;
 using System.Collections;
 using NUnit.Framework;
+using ChessEngine.Bot;
 
 public class EnemyBot : MonoBehaviour
 {
     [SerializeField] BoardLogic board;
+    ChessBot bot;
 
+    private void Start()
+    {
+        bot = new ChessBot(PieceColor.Black,board.ChessEngine);
+    }
 
 
     public void MakeMove(Engine engine)
     {
-        var legalMoves = engine.LegalMoves;
-        int ranMove = Random.Range(0, legalMoves.Count);
+        var move = bot.ChooseBest(4);
         
-        StartCoroutine(MovingToPosAnimation(legalMoves[ranMove].From, legalMoves[ranMove].To));
+        StartCoroutine(MovingToPosAnimation(move.From,move.To,move.Promotion));
     }
 
-    IEnumerator MovingToPosAnimation(Position from, Position to)
+    IEnumerator MovingToPosAnimation(Position from, Position to, PieceType? promotion)
     {
         if (board.equinBoardState[from.ToIndex()] == null)
             yield return new WaitForSeconds(0.1f);
@@ -28,10 +33,8 @@ public class EnemyBot : MonoBehaviour
         yield return new WaitForSeconds(0.01f);
         pieceSelected.UpdatePiecePos(board.transform.GetChild(to.ToIndex()).transform.localPosition);
         yield return new WaitForSeconds(0.01f);
-        if (board.UpdateBoardPos(from, to)) 
-        {
-            board.UpdateBoardPos(from, to, PieceType.Queen);
-        }
+        board.UpdateBoardPos(from, to, promotion);
+        
         
     }
 }

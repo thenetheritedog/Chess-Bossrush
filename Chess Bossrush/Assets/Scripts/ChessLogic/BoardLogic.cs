@@ -11,12 +11,12 @@ using UnityEngine.UI;
 using ChessEngine.Core;
 using UnityEngine.Rendering;
 
-public class BoardLogic : MonoBehaviour
+public class BoardLogic : MonoBehaviour, IDataPersistence
 {
 
 
 
-    public EquinPieceLogic[] equinBoardState = new EquinPieceLogic[64]; 
+    public EquinPieceLogic[] equinBoardState; 
 
 
     public bool blackTurn = false;
@@ -47,28 +47,16 @@ public class BoardLogic : MonoBehaviour
     [SerializeField] ParticleSystem coolEffect3;
     [SerializeField] Volume volume;
     [SerializeField] AudioClip take;
-    Engine chessEngine = Engine.CreateNewGame();
+    [SerializeField] EnemyBot enemyBot;
+    [SerializeField] DataPersitenceManager dataPersitenceManager;
 
     string relayFEN;
-    [SerializeField] EnemyBot enemyBot;
+    
 
     Vector3 upgradeShowDefaultPlace;
+    public Engine ChessEngine;
 
-
-    private void Start()
-    {
-        for (int i = 0; i < 64; i++)
-        {
-            Instantiate(litSquareInst, transform);
-        }
-
-        upgradeShowDefaultPlace = upgradeShow.transform.position;
-        upgradeShow.transform.position = upgradeShowDefaultPlace + Vector3.left * 10;
-
-        enemyBot.MakeMove(chessEngine);
-
-    }
-
+    
     private void Update()
     {
         if (Time.timeScale != 1f)
@@ -79,10 +67,30 @@ public class BoardLogic : MonoBehaviour
 
     }
     
+    public void SaveData(ref GameData data)
+    {
+        data.savedFENGame = ChessEngine.Fen;
+    }
 
+    public void LoadData(GameData data)
+    {
+        for (int i = 0; i < 64; i++)
+        {
+            Instantiate(litSquareInst, transform);
+        }
+
+        upgradeShowDefaultPlace = upgradeShow.transform.position;
+        upgradeShow.transform.position = upgradeShowDefaultPlace + Vector3.left * 10;
+        if (equinBoardState == null)
+            equinBoardState = new EquinPieceLogic[64]; 
+        relayFEN = data.savedFENGame;
+        
+        LoadFEN();
+    }
+    
     public void LightUpPlayableSquares(EquinPieceLogic piece)
     {
-        foreach (var square in chessEngine.LegalTargets(piece.boardPos))
+        foreach (var square in ChessEngine.LegalTargets(piece.boardPos))
         {
             int i = square.x;
             i += square.y * 8 - 9;
@@ -93,7 +101,7 @@ public class BoardLogic : MonoBehaviour
     public bool UpdateBoardPos(Position from, Position to, PieceType? promotion = null) 
     {
         Debug.Log("updating");
-        var result = promotion is null? chessEngine.TryMove(from,to) : chessEngine.TryMove(from,to,promotion.Value);
+        var result = promotion is null? ChessEngine.TryMove(from,to) : ChessEngine.TryMove(from,to,promotion.Value);
         if (result)
         {
             if (result.Applied?.Type == MoveType.CastleKingSide || result.Applied?.Type == MoveType.CastleQueenSide)
@@ -145,7 +153,7 @@ public class BoardLogic : MonoBehaviour
             blackTurn = !blackTurn;
             Debug.Log("moveIsValid");
         }
-        if (chessEngine.Status == GameStatus.Finished)
+        if (ChessEngine.Status == GameStatus.Finished)
             EndGame();
         if (result.Reason == MoveError.MissingPromotion)
         {
@@ -155,8 +163,8 @@ public class BoardLogic : MonoBehaviour
         else
         {
             upgradeShow.transform.position = upgradeShowDefaultPlace - Vector3.right * 10;
-            if (chessEngine.Status != GameStatus.Finished)
-                enemyBot.MakeMove(chessEngine);
+            if (ChessEngine.Status != GameStatus.Finished && blackTurn)
+                enemyBot.MakeMove(ChessEngine);
             return false;
         }
         
@@ -170,30 +178,24 @@ public class BoardLogic : MonoBehaviour
         }
     }
 
-    
-
-    
-
     public void EndGame()
     {
-        if (chessEngine.Winner == PieceColor.Black)
+        if (ChessEngine.Winner == PieceColor.Black)
         {
             endGameScreen.enabled = true;
             winText.text = "Black wins!";
         }
-        else if (chessEngine.Winner == PieceColor.White)
+        else if (ChessEngine.Winner == PieceColor.White)
         {
             endGameScreen.enabled = true;
             winText.text = "White wins!";
         }
         else
         {
-            RematchGame();
+            endGameScreen.enabled = true;
+            winText.text = "Draw :(";
         }
     }
-
-
-
 
     public static void RematchGame()
     {
@@ -203,7 +205,7 @@ public class BoardLogic : MonoBehaviour
 
     public void FlipBoardToFEN()
     {
-        relayFEN = chessEngine.Fen;
+        relayFEN = ChessEngine.Fen;
         Debug.Log(relayFEN);
         
     }
@@ -215,14 +217,14 @@ public class BoardLogic : MonoBehaviour
             Debug.LogWarning("What the hell man there isn't anything here, what do you expect of me to do I just wanted to help");
             return;
         }
-        chessEngine = Engine.CreateFromFen(relayFEN);
-        blackTurn = chessEngine.CurrentColor == PieceColor.Black;
+        ChessEngine = Engine.CreateFromFen(relayFEN);
+        blackTurn = ChessEngine.CurrentColor == PieceColor.Black;
         for (int i = 1; i <= 8; i++)
         {
             for (int j = 1; j <= 8; j++) 
             {
                 Position position = new Position(i,j);
-                Piece piece = chessEngine.PieceAt(position);
+                Piece piece = ChessEngine.PieceAt(position);
                 if (!piece.IsNone|| equinBoardState[position.ToIndex()] != null)
                 {
                     if (piece.IsNone)
@@ -243,6 +245,7 @@ public class BoardLogic : MonoBehaviour
                         instanceOfNewObj.transform.parent = transform.parent;
                         instanceOfNewObj.transform.localPosition = transform.GetChild(position.ToIndex()).localPosition;
                         equinBoardState[position.ToIndex()] = instanceOfNewObj.GetComponent<EquinPieceLogic>();
+                        equinBoardState[position.ToIndex()].boardPos = position;
                     }
 
                 }
@@ -280,4 +283,6 @@ public class BoardLogic : MonoBehaviour
         Time.timeScale = 1f;
 
     }
+
+    
 }

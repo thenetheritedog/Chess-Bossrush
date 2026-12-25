@@ -237,7 +237,7 @@
       "url": "https://packages.unity.com"
     },
     "org.equin.chessengine": {
-      "version": "0.4.5",
+      "version": "0.5.1",
       "depth": 0,
       "source": "registry",
       "dependencies": {},

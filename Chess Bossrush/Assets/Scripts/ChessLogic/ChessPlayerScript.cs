@@ -28,7 +28,7 @@ public class ChessPlayerScript : MonoBehaviour
             {
                 EquinPieceLogic hitPiece = hit.collider.GetComponent<EquinPieceLogic>();
                 
-                if (pieceUsing != hitPiece && hitPiece.black == board.blackTurn)
+                if (pieceUsing != hitPiece && !hitPiece.black)
                 {
                     pieceUsing = hitPiece;
                     pieceUsing.isSelectedRightNow = true;
@@ -36,7 +36,7 @@ public class ChessPlayerScript : MonoBehaviour
                 }
                 else if (pieceUsing != null)
                 {
-                    if (hitPiece.black != pieceUsing.black)
+                    if (hitPiece.black)
                     {
                         //board.MovePiece(pieceUsing, hit.point);
                         isPromotion = board.UpdateBoardPos(pieceUsing.boardPos, hitPiece.boardPos);

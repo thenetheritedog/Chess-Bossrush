@@ -25,7 +25,7 @@ public class EquinPieceLogic : MonoBehaviour
 
     AnimationCurve moveCurve;
 
-    void Start()
+    private void Start()
     {
         defaultRotation = transform.localEulerAngles;
         boardLogic = FindAnyObjectByType<BoardLogic>();
@@ -35,35 +35,17 @@ public class EquinPieceLogic : MonoBehaviour
             StartCoroutine(DoThePromoteAnimation());
 
 
-        Vector3 pos = transform.localPosition;
         
-        pos.x = Mathf.Ceil(transform.localPosition.x * 8 / 3);
-        pos.y = Mathf.Ceil(transform.localPosition.y * 8 / 3);
-
-        int xBase = (int)pos.x;
-        xBase += 4;
-        int yBase = (int)pos.y;
-        yBase += 4;
         gameObject.name = gameObject.name[0].ToString();
         if (GetComponent<Renderer>().material.color.b < 0.5f)
         {
             black = true;
             gameObject.name = gameObject.name.ToLower();
         }
-        boardPos = new Position(xBase, yBase);
-        boardLogic.equinBoardState[boardPos.ToIndex()] = this;
 
-        pos *= 3f / 8f;
-        pos -= Vector3.one * 3f / 16f;
-        if (pos.z < -0.10f)
-            pos.z = transform.localPosition.z;
-        else
-            pos.z = 0;
-
-        transform.localPosition = pos;
-        oldPosition = pos;
-        pos.z = 0;
-        wantedPosition = pos;
+        transform.localPosition = new Vector3((boardPos.x-4.5f)* 3f/8f, (boardPos.y - 4.5f)*3f/8f);
+        
+        wantedPosition = transform.localPosition;
     }
     public virtual void UsePiece()
     {
@@ -75,7 +57,7 @@ public class EquinPieceLogic : MonoBehaviour
 
     private void Update()
     {
-        elapsedDuration += Time.deltaTime * 600;
+        elapsedDuration += Time.deltaTime * 6;
         if (moveCurve == boardLogic.promoteUpmove)
         {
             elapsedDuration -= Time.deltaTime * 5f;
