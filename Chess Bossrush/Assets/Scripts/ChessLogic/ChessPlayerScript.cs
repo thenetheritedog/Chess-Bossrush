@@ -18,7 +18,7 @@ public class ChessPlayerScript : MonoBehaviour
     Vector3 mouseMoveCam;
     private void Start()
     {
-        Debug.Log(typeof(ChessEngine.Core.Engine).Assembly.GetName().Version);
+        
         Application.targetFrameRate = 60;
     }
 
@@ -83,7 +83,7 @@ public class ChessPlayerScript : MonoBehaviour
             {
                 int xHit = Mathf.CeilToInt((hit.point.x-board.transform.position.x) * 8/3) + 4;
                 int yHIt = Mathf.CeilToInt((hit.point.z - board.transform.position.z) * 8 / 3) + 4;
-                Debug.Log($"{xHit},{yHIt}");
+                
                 if (pieceUsing != null)
                     isPromotion = board.UpdateBoardPos(pieceUsing.boardPos, new Position(xHit, yHIt));
                 if (!isPromotion)

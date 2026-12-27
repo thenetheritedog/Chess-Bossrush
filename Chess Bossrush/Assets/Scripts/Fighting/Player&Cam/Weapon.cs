@@ -77,6 +77,9 @@ public class Combo
     public Attacks[] attacksInCombo;
     public float cooldownTime;
     public bool onCoolDown;
+    public float tooClose;
+    public float tooFar;
+    public EnemyBaseState onlyStateAllowed;
 
     public IEnumerator CoolDown()
     {
@@ -95,5 +98,14 @@ public class Combo
         Debug.Log("ComboEnded");
         return 0;
         
+    }
+
+
+    public bool Conditions(float distance, EnemyBaseState currentState)
+    {
+        bool inRange = distance < tooFar && distance > tooClose;
+        bool matchesState = onlyStateAllowed.HasFlag(currentState);
+        
+        return inRange && !onCoolDown && matchesState;
     }
 }

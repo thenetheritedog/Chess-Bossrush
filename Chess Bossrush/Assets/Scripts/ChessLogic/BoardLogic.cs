@@ -125,7 +125,7 @@ public class BoardLogic : MonoBehaviour, IDataPersistence
                 
                 
             }
-            Debug.Log(to.ToIndex());
+            
             equinBoardState[from.ToIndex()].MovePieceToSquare(transform.GetChild(to.ToIndex()).transform.localPosition);
             equinBoardState[to.ToIndex()] = equinBoardState[from.ToIndex()];
             equinBoardState[from.ToIndex()] = null;
@@ -151,7 +151,7 @@ public class BoardLogic : MonoBehaviour, IDataPersistence
                 StartCoroutine(equinBoardState[to.ToIndex()].DoThePromoteAnimation());
             }
             blackTurn = !blackTurn;
-            Debug.Log("moveIsValid");
+            
         }
         if (ChessEngine.Status == GameStatus.Finished)
             EndGame();
@@ -206,7 +206,7 @@ public class BoardLogic : MonoBehaviour, IDataPersistence
     public void FlipBoardToFEN()
     {
         relayFEN = ChessEngine.Fen;
-        Debug.Log(relayFEN);
+        
         
     }
 

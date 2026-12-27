@@ -117,7 +117,6 @@ public class FighterPlayerManager : MonoBehaviour
             if (anim.newAnimationPlaying)
                 attackOnInCombo = currentCombo.UpdateCombo(attackOnInCombo);
             anim.newAnimationPlaying = false;
-            Debug.Log(attackOnInCombo);
             anim.animator.SetTrigger("attacking");
         }
         else
@@ -128,12 +127,15 @@ public class FighterPlayerManager : MonoBehaviour
 
         if (anim.nextAttackAllowed)
             crossfade = true;
-
+        if (state == PlayerState.Running || state == PlayerState.Dodge)
+        {
+            currentCombo = combos[1];
+            attackOnInCombo = 0;
+        }
         currentAttack = currentCombo.attacksInCombo[attackOnInCombo];
         anim.animator.SetFloat("parryAmount", -0.2f);
         parryTime = 1 / 5f;
-        if (state == PlayerState.Running || state == PlayerState.Dodge)
-            currentAttack = dashAttack;
+        
         if (!anim.rootAnimPlaying || crossfade)
         {
             anim.AnimationPlay(currentAttack.UseValues(weapon), true, crossfade ? .05f : 0f);
@@ -238,7 +240,6 @@ public class FighterPlayerManager : MonoBehaviour
     }
     IEnumerator ParryAmount()
     {
-        Debug.Log(parryTime);
         try
         {
             yield return new WaitForSeconds(parryTime);

@@ -1,9 +1,12 @@
 
+using System;
 using System.Collections;
+using System.Collections.Generic;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.SceneManagement;
+using Random = UnityEngine.Random;
 
 public class Enemy : MonoBehaviour
 {
@@ -53,13 +56,13 @@ public class Enemy : MonoBehaviour
     public EnemyBaseState currentState;
 
     [Header("BossAttacks")]
-    [SerializeField] protected Attacks attack1;
-    [SerializeField] protected Attacks attack2;
-    [SerializeField] protected Attacks dashAttack;
-    [SerializeField] protected Attacks currentAttack;
+
+    
     [SerializeField] protected Combo[] combos;
-    [SerializeField] protected Combo? currentCombo;
-    int currentAttackInCombo;
+    
+    [SerializeField] int currentAttackInCombo;
+    protected Combo currentCombo;
+    protected Attacks currentAttack;
 
     protected FighterPlayerManager player;
     public AnimationManager anim;
@@ -71,7 +74,7 @@ public class Enemy : MonoBehaviour
 
 
     bool grounded;
-    protected bool inRangeOfAttack;
+
     protected bool poiseRecover = true;
     protected bool willingToChange = true;
 
@@ -98,12 +101,9 @@ public class Enemy : MonoBehaviour
         agent.updateRotation = true;
         agent.autoBraking = true;
         agent.stoppingDistance = distanceUntilHit;
-        currentAttack = attack1;
+
         
     }
-
-    
-    // Update is called once per frame
     void FixedUpdate()
     {
         grounded = GroundCheck();
@@ -119,23 +119,13 @@ public class Enemy : MonoBehaviour
             
             return;
         }
-        // checks if the enemy is in range of target (adds more range if a dash attack could happen)
-        if ((transform.position - player.transform.position).magnitude >= distanceUntilHit *
-            (currentState != EnemyBaseState.Run || currentState != EnemyBaseState.Attacking ? 1f : 2f))
-            inRangeOfAttack = false;
+        
 
         if (!agent.pathPending)
             agent.SetDestination(whatIsTheNextPoint);
 
         if (!grounded)
             rb.linearVelocity += Physics.gravity * Time.deltaTime;
-        else if (distanceToPlayer < distanceUntilHit *
-            (currentState != EnemyBaseState.Run ? 1f : 2f) && !inRangeOfAttack && !anim.rootAnimPlaying)
-        {
-            inRangeOfAttack = true;
-            if (currentState == EnemyBaseState.Run && 0.5f < Random.Range(0f, 1f))
-                currentState = EnemyBaseState.Attacking;
-        }
         else
         {
             SwitchStates();
@@ -149,7 +139,6 @@ public class Enemy : MonoBehaviour
             rb.linearVelocity = anim.rootMove / Time.fixedDeltaTime;
 
     }
-
     private void Update()
     {
         if (poiseRecover)
@@ -170,9 +159,12 @@ public class Enemy : MonoBehaviour
             currentState = EnemyBaseState.PoiseBroken;
         }
         player.gameUI.SetEnemyPoise(poise / poiseMax);
+        if (currentState == EnemyBaseState.Attacking && anim.newAnimationPlaying)
+        {
+            currentAttack = GiveNewAttackState();
+        }
+        
     }
-
-
     void MoveToPoint()
     {
         if (grounded)
@@ -186,17 +178,6 @@ public class Enemy : MonoBehaviour
             anim.animator.SetFloat("speedX", Vector3.Dot(rb.linearVelocity, transform.right));
         }
     }
-
-
-
-    public void TurnOffCollider()
-    {
-
-        
-        currentAttack.UseValues(weapon);
-    }
-
-
     bool GroundCheck()
     {
 
@@ -209,35 +190,30 @@ public class Enemy : MonoBehaviour
         }
         return false;
     }
-
-
     protected virtual void SwitchStates()
     {
+        if (currentState == EnemyBaseState.Attacking)
+            return;
         EnemyBaseState state = OverrideStateSwitch();
-        Attacks attackSwitch = null;
-        if (anim.rootAnimPlaying)
-            attackSwitch = currentAttack;
-        bool mayChange = false;
+        bool mayChange = state == EnemyBaseState.Attacking;
         biasToThisState = 0f;
-        if (state == EnemyBaseState.MatchTheAura || anim.rootAnimPlaying)
+        if (state == EnemyBaseState.MatchTheAura)
             biasToThisState = 1f;
 
-        if (state != EnemyBaseState.Overidden)
+        if (state != 0 || state != EnemyBaseState.Attacking)
         {
             switch (player.state)
             {
                 case PlayerState.Idle:
                 case PlayerState.SlowWalkUp:
-                    if (state != EnemyBaseState.Run && !inRangeOfAttack)
+                    if (state != EnemyBaseState.Run)
                         state = ranAction < .2f ? EnemyBaseState.Idle : EnemyBaseState.SlowlyWalkingUp;
-                    else if (!inRangeOfAttack)
+                    else if (distanceToPlayer > distanceUntilHit)
                         state = EnemyBaseState.Idle;
-                    
-
                     mayChange = true;                    
                     break;
                 case PlayerState.AuraFarmWalkHorizontal:
-                    if (state != EnemyBaseState.Run && !inRangeOfAttack)
+                    if (state != EnemyBaseState.Run && distanceToPlayer < distanceUntilHit)
                         state = EnemyBaseState.MatchTheAura;
                     biasToThisState = 0.5f;
                     mayChange = true;
@@ -248,13 +224,8 @@ public class Enemy : MonoBehaviour
                         state = EnemyBaseState.Block;
                         biasToThisState = 1f;
                     }
-                    else if (!inRangeOfAttack || state == EnemyBaseState.Run)
-                    {
+                    else 
                         state = EnemyBaseState.Run;
-                        if (inRangeOfAttack)
-                            currentState = EnemyBaseState.Attacking;
-                        attackSwitch = dashAttack;
-                    }
                     break;
                 case PlayerState.Dead:
                     state = EnemyBaseState.DisrespectTheDead;
@@ -262,68 +233,39 @@ public class Enemy : MonoBehaviour
                     break;
                 case PlayerState.PoiseBroken:
                 case PlayerState.Hurt:
-                    if (inRangeOfAttack)
-                        state = EnemyBaseState.Attacking;
+                    if (distanceToPlayer < distanceUntilHit)
+                        mayChange = true;
                     else
                         state = EnemyBaseState.Run;
                     biasToThisState = 1f;
                     break;
                 default:
                     state = EnemyBaseState.Run;
-                    if (inRangeOfAttack && state == EnemyBaseState.Run && Vector3.Angle(transform.forward, lookAtTarget) < 15)
-                    {
-                        currentState = EnemyBaseState.Attacking;
-                        attackSwitch = dashAttack;
-                    }
-                    else
-                    {
-                        currentAttack = attack1;
-                        attackSwitch = attack1;
-                    }
-                    willingToChange = true;
+                    if (currentState == EnemyBaseState.Run && Vector3.Angle(-transform.forward, lookAtTarget) < 15)
+                        willingToChange = true;
+                        mayChange = true;
                     break;
             }
+            
+
         }
-        if (mayChange && inRangeOfAttack && untilParry == 0)
-        {
-            state = EnemyBaseState.Attacking;
-            biasToThisState = -0.1f;
-        }
-        if (anim.rootAnimPlaying)
-            currentState = state;
         if (willingToChange)
         {
+            currentCombo = null;
             float willChange = Random.Range(biasToThisState, 1f);
             if (willChange > biasToCurrentState && untilParry == 0)
-                currentState = state;
-            if (currentState == EnemyBaseState.Attacking && attackSwitch != null)
             {
-                if (anim.nextAttackAllowed)
-                    currentAttack = attackSwitch;
-                
-                currentAttack.UseValues(weapon);
+                if (mayChange && ranAction > 0.6f)
+                    AttackSwitching();
+                else
+                    currentState = state;
             }
-            else
-                anim.animator.ResetTrigger("attacking");
             StartCoroutine(RandomizeAction());
         }
     }
 
     protected virtual EnemyBaseState OverrideStateSwitch()
     {
-        if (untilParry != 0)
-            return currentState;
-        if (currentState == EnemyBaseState.Idle && ranAction < 0.5f)
-        {
-            currentAttack = attack1;
-            return EnemyBaseState.Attacking;
-        }
-        else if (currentState == EnemyBaseState.Run && ranAction < 0.9f)
-        {
-            currentAttack = dashAttack;
-            return EnemyBaseState.Attacking;
-        }
-        
         return currentState;
     }
     protected virtual void UsingStates()
@@ -381,6 +323,27 @@ public class Enemy : MonoBehaviour
         }
     }
 
+    protected virtual void AttackSwitching()
+    {
+        currentCombo = null;
+        List<Combo> combosAllowed = new List<Combo>();
+        foreach (Combo combo in combos)
+        {
+            if (combo.Conditions(distanceToPlayer,currentState))
+                combosAllowed.Add(combo);
+            Debug.Log($"Current Combo amount that should happen is {combosAllowed.Count} :3");
+        }
+        if (combosAllowed.Count > 0 && Vector3.Angle(-transform.forward, lookAtTarget) < 15)
+        {
+            currentCombo = combosAllowed[Random.Range(0, combosAllowed.Count)];
+            currentState = EnemyBaseState.Attacking;
+            anim.AnimationPlay(currentCombo.attacksInCombo[0].UseValues(weapon),true);
+            Debug.Log(currentCombo.attacksInCombo[0].animation);
+        }
+        
+        currentAttackInCombo = -1;
+        
+    }
     protected virtual void DoingOverrideStates()
     {
         if (currentState == EnemyBaseState.Attacking && !anim.rootAnimPlaying)
@@ -391,9 +354,7 @@ public class Enemy : MonoBehaviour
                 UsingStates();
                 return;
             }
-            anim.AnimationPlay(currentAttack.UseValues(weapon), true);
         }
-        
         
         if (anim.rootAnimPlaying)
             return;
@@ -402,7 +363,7 @@ public class Enemy : MonoBehaviour
     protected void OnTriggerEnter(Collider other)
     {
         lookAtTarget = player.transform.position - transform.position;
-        Debug.Log(Vector3.Angle(transform.forward, lookAtTarget.normalized));
+        
         if (currentState == EnemyBaseState.Dead)
             return;
 
@@ -423,7 +384,10 @@ public class Enemy : MonoBehaviour
                     weapon.hitParticle.Emit(20);
                     StartCoroutine(FighterPlayerManager.OverTheTopEffects());
                     currentState = EnemyBaseState.Attacking;
-                    currentAttack = attack1;
+                    currentCombo = combos[2];
+                    currentAttackInCombo = -1;
+                    currentAttack = currentCombo.attacksInCombo[0];
+
                     untilParry = 0;
                     player.anim.AnimationPlay("hit", true);
                     anim.animator.SetBool("blocking", false);
@@ -434,7 +398,7 @@ public class Enemy : MonoBehaviour
                 {
                     anim.AnimationPlay("blockHit", true);
                     anim.animator.SetBool("blocking", true);
-                    Debug.Log(untilParry);
+                    
                     untilParry++;
                     player.Parried();
                     weapon.hitParticle.Emit(20);
@@ -514,22 +478,45 @@ public class Enemy : MonoBehaviour
         poiseCoroutine = StartCoroutine(PoiseGoDown());
     }
 
-
+    protected Attacks GiveNewAttackState()
+    {
+        Combo comboChange = currentCombo;
+        if (comboChange is null)
+            return null;
+        if (anim.newAnimationPlaying)
+        {
+            currentAttackInCombo++;
+            if (currentAttackInCombo == currentCombo.attacksInCombo.Length)
+            {
+                currentState = EnemyBaseState.Idle;
+                StartCoroutine(currentCombo.CoolDown());
+                currentCombo = null;
+                currentAttackInCombo = -1;
+                Debug.Log("ComboOver");
+                return null;
+            }
+            anim.newAnimationPlaying = false;
+        }
+        
+        currentCombo = comboChange;
+        return comboChange.attacksInCombo[currentAttackInCombo];
+    }
     
 }
+
+[Flags]
 public enum EnemyBaseState
 {
-    Idle,
-    MatchTheAura,
-    Attacking,
-    SlowlyWalkingUp,
-    Run,
-    Block,
-    PoiseBroken,
-    Dead,
-    DisrespectTheDead,
-    Overidden,
-    Hit
+    Idle= 1 << 0,
+    MatchTheAura= 1 << 1,
+    Attacking= 1 << 2,
+    SlowlyWalkingUp= 1 << 3,
+    Run= 1 << 4,
+    Block= 1 << 5,
+    PoiseBroken= 1 << 6,
+    Dead= 1 << 7,
+    DisrespectTheDead= 1 << 8,
+    Hit = 1 << 9,
 }
 
 

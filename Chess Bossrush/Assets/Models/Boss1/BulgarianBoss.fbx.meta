@@ -281,7 +281,7 @@ ModelImporter:
       takeName: rig|bossDeath
       internalID: -312513411494955252
       firstFrame: 0
-      lastFrame: 238
+      lastFrame: 259
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -294,7 +294,7 @@ ModelImporter:
       loopBlendPositionY: 0
       loopBlendPositionXZ: 0
       keepOriginalOrientation: 0
-      keepOriginalPositionY: 1
+      keepOriginalPositionY: 0
       keepOriginalPositionXZ: 0
       heightFromFeet: 0
       mirror: 0

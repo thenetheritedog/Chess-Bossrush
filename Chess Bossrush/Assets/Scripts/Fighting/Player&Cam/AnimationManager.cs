@@ -3,7 +3,7 @@ using UnityEngine;
 
 public class AnimationManager : MonoBehaviour
 {
-    public bool rootAnimPlaying { get; private set; }
+    public bool rootAnimPlaying;
     public bool newAnimationPlaying;
     public bool nextAttackAllowed;
     public Animator animator { get; private set; }

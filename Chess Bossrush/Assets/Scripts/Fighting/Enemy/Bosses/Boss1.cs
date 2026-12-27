@@ -3,59 +3,46 @@ using UnityEngine;
 
 public class Boss1 : Enemy
 {
-    [SerializeField] Attacks attack3;
+
 
     enum BossStates
     {
         None,
         DashBack,
-        SupriseDash
+
     }
 
     [SerializeField] BossStates bossState = BossStates.None;
 
-    protected override void SwitchStates()
-    {
-        base.SwitchStates();
-        if (willingToChange)
-        {
-            if (currentState == EnemyBaseState.Attacking)
-                anim.animator.SetTrigger("attacking");
-            StartCoroutine(RandomizeAction());
-        }
-    }
+    
 
     protected override EnemyBaseState OverrideStateSwitch()
     {
         base.OverrideStateSwitch();
         if (currentState == EnemyBaseState.SlowlyWalkingUp && distanceToPlayer <= 3f && ranAction < distanceToPlayer - 2)
         {
-            bossState = BossStates.SupriseDash;
+            bossState = BossStates.None;
             return EnemyBaseState.Attacking;
         }
         else if (distanceToPlayer <= (Vector3.Angle(transform.forward, lookAtTarget) < 90 ? 1f : 2f) && ranAction < .05f && currentState != EnemyBaseState.Attacking)
         {
             bossState = BossStates.DashBack;
-            return EnemyBaseState.Overidden;
+            return 0;
         }
         else
             bossState = BossStates.None;
-        if (currentState == EnemyBaseState.Overidden)
+        if (currentState == 0)
             return EnemyBaseState.Idle;
         else
             return currentState;
     }
 
-
+   
     protected override void DoingOverrideStates()
     {
         base.DoingOverrideStates();
         switch (bossState)
         {
-            case BossStates.SupriseDash:
-                transform.forward = lookAtTarget;
-                anim.AnimationPlay(attack3.UseValues(weapon),true);
-                break;
             case BossStates.DashBack:
                 transform.forward = -lookAtTarget;
                 anim.AnimationPlay("dodge", true);

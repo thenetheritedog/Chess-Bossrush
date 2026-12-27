@@ -91,55 +91,45 @@ MonoBehaviour:
   healthMax: 60
   poiseMax: 20
   overTheTop: {fileID: 4902167439329128949}
-  attack1:
-    animation: attack1
-    damage: 15
-    poiseDamage: 14
-    cooldownTime: 0
-    grab: 0
-    onCoolDown: 0
-  attack2:
-    animation: attack2
-    damage: 20
-    poiseDamage: 13
-    cooldownTime: 0
-    grab: 0
-    onCoolDown: 0
-  attack3:
-    animation: attack3
-    damage: 20
-    poiseDamage: 13
-    cooldownTime: 0
-    grab: 0
-    onCoolDown: 0
-  attack4:
-    animation: attack4
-    damage: 20
-    poiseDamage: 13
-    cooldownTime: 0
-    grab: 0
-    onCoolDown: 0
-  attack5:
-    animation: attack5
-    damage: 20
-    poiseDamage: 13
-    cooldownTime: 0
-    grab: 0
-    onCoolDown: 0
   dashAttack:
     animation: dashAttack
     damage: 30
     poiseDamage: 25
-    cooldownTime: 0
     grab: 0
+  combos:
+  - attacksInCombo:
+    - animation: attack1
+      damage: 15
+      poiseDamage: 15
+      grab: 0
+    - animation: attack2
+      damage: 15
+      poiseDamage: 15
+      grab: 0
+    - animation: attack3
+      damage: 15
+      poiseDamage: 15
+      grab: 0
+    - animation: attack4
+      damage: 15
+      poiseDamage: 15
+      grab: 0
+    - animation: attack5
+      damage: 15
+      poiseDamage: 15
+      grab: 0
+    cooldownTime: 0
     onCoolDown: 0
   currentAttack:
     animation: 
     damage: 0
     poiseDamage: 0
-    cooldownTime: 0
     grab: 0
+  currentCombo:
+    attacksInCombo: []
+    cooldownTime: 0
     onCoolDown: 0
+  attackOnInCombo: 0
   state: 0
 --- !u!114 &4082421866953073337
 MonoBehaviour:
@@ -233,8 +223,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ba5a4067c97bc024481b57df69d13481, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  rootMove: {x: 0, y: 0, z: 0}
+  newAnimationPlaying: 0
   nextAttackAllowed: 0
+  rootMove: {x: 0, y: 0, z: 0}
   setRotation: {x: 0, y: 0, z: 0}
   weapon: {fileID: 3418400911122772157}
   weaponCollider: {fileID: 2142441343557796523}

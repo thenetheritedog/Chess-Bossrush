@@ -6082,6 +6082,74 @@ PrefabInstance:
       propertyPath: gameUI
       value: 
       objectReference: {fileID: 596611101}
+    - target: {fileID: 458730603641736045, guid: fbb9e63f10d88c04983a72809f43dc3b, type: 3}
+      propertyPath: combos.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 458730603641736045, guid: fbb9e63f10d88c04983a72809f43dc3b, type: 3}
+      propertyPath: combos.Array.data[1].attacksInCombo.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 458730603641736045, guid: fbb9e63f10d88c04983a72809f43dc3b, type: 3}
+      propertyPath: combos.Array.data[1].attacksInCombo.Array.data[0].damage
+      value: 20
+      objectReference: {fileID: 0}
+    - target: {fileID: 458730603641736045, guid: fbb9e63f10d88c04983a72809f43dc3b, type: 3}
+      propertyPath: combos.Array.data[1].attacksInCombo.Array.data[1].damage
+      value: 15
+      objectReference: {fileID: 0}
+    - target: {fileID: 458730603641736045, guid: fbb9e63f10d88c04983a72809f43dc3b, type: 3}
+      propertyPath: combos.Array.data[1].attacksInCombo.Array.data[2].damage
+      value: 15
+      objectReference: {fileID: 0}
+    - target: {fileID: 458730603641736045, guid: fbb9e63f10d88c04983a72809f43dc3b, type: 3}
+      propertyPath: combos.Array.data[1].attacksInCombo.Array.data[3].damage
+      value: 15
+      objectReference: {fileID: 0}
+    - target: {fileID: 458730603641736045, guid: fbb9e63f10d88c04983a72809f43dc3b, type: 3}
+      propertyPath: combos.Array.data[1].attacksInCombo.Array.data[4].damage
+      value: 15
+      objectReference: {fileID: 0}
+    - target: {fileID: 458730603641736045, guid: fbb9e63f10d88c04983a72809f43dc3b, type: 3}
+      propertyPath: combos.Array.data[1].attacksInCombo.Array.data[0].animation
+      value: dashAttack
+      objectReference: {fileID: 0}
+    - target: {fileID: 458730603641736045, guid: fbb9e63f10d88c04983a72809f43dc3b, type: 3}
+      propertyPath: combos.Array.data[1].attacksInCombo.Array.data[1].animation
+      value: attack2
+      objectReference: {fileID: 0}
+    - target: {fileID: 458730603641736045, guid: fbb9e63f10d88c04983a72809f43dc3b, type: 3}
+      propertyPath: combos.Array.data[1].attacksInCombo.Array.data[2].animation
+      value: attack3
+      objectReference: {fileID: 0}
+    - target: {fileID: 458730603641736045, guid: fbb9e63f10d88c04983a72809f43dc3b, type: 3}
+      propertyPath: combos.Array.data[1].attacksInCombo.Array.data[3].animation
+      value: attack4
+      objectReference: {fileID: 0}
+    - target: {fileID: 458730603641736045, guid: fbb9e63f10d88c04983a72809f43dc3b, type: 3}
+      propertyPath: combos.Array.data[1].attacksInCombo.Array.data[4].animation
+      value: attack5
+      objectReference: {fileID: 0}
+    - target: {fileID: 458730603641736045, guid: fbb9e63f10d88c04983a72809f43dc3b, type: 3}
+      propertyPath: combos.Array.data[1].attacksInCombo.Array.data[0].poiseDamage
+      value: 28
+      objectReference: {fileID: 0}
+    - target: {fileID: 458730603641736045, guid: fbb9e63f10d88c04983a72809f43dc3b, type: 3}
+      propertyPath: combos.Array.data[1].attacksInCombo.Array.data[1].poiseDamage
+      value: 15
+      objectReference: {fileID: 0}
+    - target: {fileID: 458730603641736045, guid: fbb9e63f10d88c04983a72809f43dc3b, type: 3}
+      propertyPath: combos.Array.data[1].attacksInCombo.Array.data[2].poiseDamage
+      value: 15
+      objectReference: {fileID: 0}
+    - target: {fileID: 458730603641736045, guid: fbb9e63f10d88c04983a72809f43dc3b, type: 3}
+      propertyPath: combos.Array.data[1].attacksInCombo.Array.data[3].poiseDamage
+      value: 15
+      objectReference: {fileID: 0}
+    - target: {fileID: 458730603641736045, guid: fbb9e63f10d88c04983a72809f43dc3b, type: 3}
+      propertyPath: combos.Array.data[1].attacksInCombo.Array.data[4].poiseDamage
+      value: 15
+      objectReference: {fileID: 0}
     - target: {fileID: 4897398252100387995, guid: fbb9e63f10d88c04983a72809f43dc3b, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0.3
@@ -6282,6 +6350,162 @@ PrefabInstance:
     - target: {fileID: 556752577321561589, guid: 183857f05c5ad5d4c91ef0160d256ccb, type: 3}
       propertyPath: m_Name
       value: Boss1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5793178418929864665, guid: 183857f05c5ad5d4c91ef0160d256ccb, type: 3}
+      propertyPath: currentState
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5793178418929864665, guid: 183857f05c5ad5d4c91ef0160d256ccb, type: 3}
+      propertyPath: combos.Array.size
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 5793178418929864665, guid: 183857f05c5ad5d4c91ef0160d256ccb, type: 3}
+      propertyPath: currentAttack.damage
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5793178418929864665, guid: 183857f05c5ad5d4c91ef0160d256ccb, type: 3}
+      propertyPath: currentAttack.animation
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 5793178418929864665, guid: 183857f05c5ad5d4c91ef0160d256ccb, type: 3}
+      propertyPath: currentAttack.poiseDamage
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5793178418929864665, guid: 183857f05c5ad5d4c91ef0160d256ccb, type: 3}
+      propertyPath: combos.Array.data[0].tooFar
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 5793178418929864665, guid: 183857f05c5ad5d4c91ef0160d256ccb, type: 3}
+      propertyPath: combos.Array.data[1].tooFar
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 5793178418929864665, guid: 183857f05c5ad5d4c91ef0160d256ccb, type: 3}
+      propertyPath: combos.Array.data[2].tooFar
+      value: 15
+      objectReference: {fileID: 0}
+    - target: {fileID: 5793178418929864665, guid: 183857f05c5ad5d4c91ef0160d256ccb, type: 3}
+      propertyPath: combos.Array.data[0].tooClose
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5793178418929864665, guid: 183857f05c5ad5d4c91ef0160d256ccb, type: 3}
+      propertyPath: combos.Array.data[1].tooClose
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5793178418929864665, guid: 183857f05c5ad5d4c91ef0160d256ccb, type: 3}
+      propertyPath: combos.Array.data[0].cooldownTime
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 5793178418929864665, guid: 183857f05c5ad5d4c91ef0160d256ccb, type: 3}
+      propertyPath: combos.Array.data[1].cooldownTime
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 5793178418929864665, guid: 183857f05c5ad5d4c91ef0160d256ccb, type: 3}
+      propertyPath: combos.Array.data[0].onlyStateAllowed
+      value: 11
+      objectReference: {fileID: 0}
+    - target: {fileID: 5793178418929864665, guid: 183857f05c5ad5d4c91ef0160d256ccb, type: 3}
+      propertyPath: combos.Array.data[1].onlyStateAllowed
+      value: 24
+      objectReference: {fileID: 0}
+    - target: {fileID: 5793178418929864665, guid: 183857f05c5ad5d4c91ef0160d256ccb, type: 3}
+      propertyPath: combos.Array.data[2].onlyStateAllowed
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 5793178418929864665, guid: 183857f05c5ad5d4c91ef0160d256ccb, type: 3}
+      propertyPath: combos.Array.data[0].attacksInCombo.Array.size
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 5793178418929864665, guid: 183857f05c5ad5d4c91ef0160d256ccb, type: 3}
+      propertyPath: combos.Array.data[1].attacksInCombo.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5793178418929864665, guid: 183857f05c5ad5d4c91ef0160d256ccb, type: 3}
+      propertyPath: combos.Array.data[2].attacksInCombo.Array.size
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 5793178418929864665, guid: 183857f05c5ad5d4c91ef0160d256ccb, type: 3}
+      propertyPath: combos.Array.data[0].attacksInCombo.Array.data[0].damage
+      value: 15
+      objectReference: {fileID: 0}
+    - target: {fileID: 5793178418929864665, guid: 183857f05c5ad5d4c91ef0160d256ccb, type: 3}
+      propertyPath: combos.Array.data[0].attacksInCombo.Array.data[1].damage
+      value: 13
+      objectReference: {fileID: 0}
+    - target: {fileID: 5793178418929864665, guid: 183857f05c5ad5d4c91ef0160d256ccb, type: 3}
+      propertyPath: combos.Array.data[0].attacksInCombo.Array.data[2].damage
+      value: 16
+      objectReference: {fileID: 0}
+    - target: {fileID: 5793178418929864665, guid: 183857f05c5ad5d4c91ef0160d256ccb, type: 3}
+      propertyPath: combos.Array.data[1].attacksInCombo.Array.data[0].damage
+      value: 16
+      objectReference: {fileID: 0}
+    - target: {fileID: 5793178418929864665, guid: 183857f05c5ad5d4c91ef0160d256ccb, type: 3}
+      propertyPath: combos.Array.data[2].attacksInCombo.Array.data[0].damage
+      value: 16
+      objectReference: {fileID: 0}
+    - target: {fileID: 5793178418929864665, guid: 183857f05c5ad5d4c91ef0160d256ccb, type: 3}
+      propertyPath: combos.Array.data[2].attacksInCombo.Array.data[1].damage
+      value: 16
+      objectReference: {fileID: 0}
+    - target: {fileID: 5793178418929864665, guid: 183857f05c5ad5d4c91ef0160d256ccb, type: 3}
+      propertyPath: combos.Array.data[2].attacksInCombo.Array.data[2].damage
+      value: 16
+      objectReference: {fileID: 0}
+    - target: {fileID: 5793178418929864665, guid: 183857f05c5ad5d4c91ef0160d256ccb, type: 3}
+      propertyPath: combos.Array.data[0].attacksInCombo.Array.data[0].animation
+      value: attack1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5793178418929864665, guid: 183857f05c5ad5d4c91ef0160d256ccb, type: 3}
+      propertyPath: combos.Array.data[0].attacksInCombo.Array.data[1].animation
+      value: attack2
+      objectReference: {fileID: 0}
+    - target: {fileID: 5793178418929864665, guid: 183857f05c5ad5d4c91ef0160d256ccb, type: 3}
+      propertyPath: combos.Array.data[0].attacksInCombo.Array.data[2].animation
+      value: attack3
+      objectReference: {fileID: 0}
+    - target: {fileID: 5793178418929864665, guid: 183857f05c5ad5d4c91ef0160d256ccb, type: 3}
+      propertyPath: combos.Array.data[1].attacksInCombo.Array.data[0].animation
+      value: attack3
+      objectReference: {fileID: 0}
+    - target: {fileID: 5793178418929864665, guid: 183857f05c5ad5d4c91ef0160d256ccb, type: 3}
+      propertyPath: combos.Array.data[2].attacksInCombo.Array.data[0].animation
+      value: attack1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5793178418929864665, guid: 183857f05c5ad5d4c91ef0160d256ccb, type: 3}
+      propertyPath: combos.Array.data[2].attacksInCombo.Array.data[1].animation
+      value: attack2
+      objectReference: {fileID: 0}
+    - target: {fileID: 5793178418929864665, guid: 183857f05c5ad5d4c91ef0160d256ccb, type: 3}
+      propertyPath: combos.Array.data[2].attacksInCombo.Array.data[2].animation
+      value: attack3
+      objectReference: {fileID: 0}
+    - target: {fileID: 5793178418929864665, guid: 183857f05c5ad5d4c91ef0160d256ccb, type: 3}
+      propertyPath: combos.Array.data[0].attacksInCombo.Array.data[0].poiseDamage
+      value: 15
+      objectReference: {fileID: 0}
+    - target: {fileID: 5793178418929864665, guid: 183857f05c5ad5d4c91ef0160d256ccb, type: 3}
+      propertyPath: combos.Array.data[0].attacksInCombo.Array.data[1].poiseDamage
+      value: 12
+      objectReference: {fileID: 0}
+    - target: {fileID: 5793178418929864665, guid: 183857f05c5ad5d4c91ef0160d256ccb, type: 3}
+      propertyPath: combos.Array.data[0].attacksInCombo.Array.data[2].poiseDamage
+      value: 15
+      objectReference: {fileID: 0}
+    - target: {fileID: 5793178418929864665, guid: 183857f05c5ad5d4c91ef0160d256ccb, type: 3}
+      propertyPath: combos.Array.data[1].attacksInCombo.Array.data[0].poiseDamage
+      value: 16
+      objectReference: {fileID: 0}
+    - target: {fileID: 5793178418929864665, guid: 183857f05c5ad5d4c91ef0160d256ccb, type: 3}
+      propertyPath: combos.Array.data[2].attacksInCombo.Array.data[0].poiseDamage
+      value: 16
+      objectReference: {fileID: 0}
+    - target: {fileID: 5793178418929864665, guid: 183857f05c5ad5d4c91ef0160d256ccb, type: 3}
+      propertyPath: combos.Array.data[2].attacksInCombo.Array.data[1].poiseDamage
+      value: 16
+      objectReference: {fileID: 0}
+    - target: {fileID: 5793178418929864665, guid: 183857f05c5ad5d4c91ef0160d256ccb, type: 3}
+      propertyPath: combos.Array.data[2].attacksInCombo.Array.data[2].poiseDamage
+      value: 16
       objectReference: {fileID: 0}
     - target: {fileID: 6857323589003889423, guid: 183857f05c5ad5d4c91ef0160d256ccb, type: 3}
       propertyPath: m_LocalPosition.x

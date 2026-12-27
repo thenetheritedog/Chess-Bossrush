@@ -50,7 +50,6 @@ public class DataPersitenceManager : MonoBehaviour
             dataPersistenceObj.LoadData(gameData);
         }
 
-        Debug.Log(gameData.savedFENGame);
     }
 
     public void SaveGame()
@@ -59,7 +58,6 @@ public class DataPersitenceManager : MonoBehaviour
         {
             dataPersistenceObj.SaveData(ref gameData);
         }
-        Debug.Log($"The Position Saved = {gameData.savedFENGame}");
         fileDataHandler.Save(gameData);
     }
 
