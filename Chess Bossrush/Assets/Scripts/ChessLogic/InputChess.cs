@@ -7,12 +7,12 @@ public class InputChess : MonoBehaviour
 
     ChessPlayerScript player;
     BoardLogic boardLogic;
-    DataPersitenceManager persitenceManager;
+
     void Start()
     {
         player = GetComponent<ChessPlayerScript>();
         boardLogic = FindAnyObjectByType<BoardLogic>();
-        persitenceManager = FindAnyObjectByType<DataPersitenceManager>();
+        Cursor.lockState = CursorLockMode.None;
     }
 
     // Update is called once per frame
@@ -32,7 +32,7 @@ public class InputChess : MonoBehaviour
 
     public void OnMenu(InputValue inputVal)
     {
-        persitenceManager.SaveGame();
+        DataPersitenceManager.instance.NewGame();
         SceneManager.LoadScene(0);
     }
 
@@ -41,14 +41,5 @@ public class InputChess : MonoBehaviour
     //    boardLogic.EndGame();
     //}
 
-    public void OnPrevious(InputValue inputVal)
-    {
-        persitenceManager.SaveGame();
 
-    }
-
-    public void OnNext(InputValue inputVal)
-    {
-        persitenceManager.NewGame();
-    }
 }

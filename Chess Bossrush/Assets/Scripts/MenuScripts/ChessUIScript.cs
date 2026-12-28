@@ -1,0 +1,84 @@
+
+using System;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+using UnityEngine.UIElements;
+
+public class ChessUIScript : MenuScript, IDataPersistence
+{
+
+    Label minuteUntilSwap;
+    Label secondUntilSwap;
+    Label milliSecondUntilSwap;
+    Timer timer;
+    protected override void OnRootReady()
+    {
+        
+    }
+
+    public void LoadData(GameData data)
+    {
+        timer = new Timer(minuteUntilSwap,secondUntilSwap,milliSecondUntilSwap,data.currentFight);
+    }
+
+    public void SaveData(ref GameData data)
+    {
+
+    }
+
+    private void Update()
+    {
+        timer.UpdateText();
+    }
+}
+
+class Timer
+{
+    Label minuteUntilSwap;
+    Label secondUntilSwap;
+    Label milliSecondUntilSwap;
+    int sceneLoadingWhenFin =1;
+    float timeDone = 60;
+
+    
+    public Timer(Label minute, Label second, Label milliSecond, int sceneLoad =1, float timeStart = 60)
+    {
+        minuteUntilSwap = minute;
+        secondUntilSwap = second;
+        milliSecondUntilSwap = milliSecond;
+        sceneLoadingWhenFin = sceneLoad;
+        timeDone = timeStart;
+        Debug.Log(sceneLoadingWhenFin);
+    }
+
+    public void UpdateText()
+    {
+        if (Time.timeScale == 0)
+            return;
+        timeDone -= Time.deltaTime;
+        
+        if (timeDone <= 0 )
+        {
+            minuteUntilSwap.text = $"{0}";
+            secondUntilSwap.text = $"{0}\n{0}";
+            milliSecondUntilSwap.text = $"{0} \n {0}";
+            Time.timeScale = 0f;
+            DataPersitenceManager.instance.SaveGame();
+            SceneManager.LoadScene(sceneLoadingWhenFin);
+            return;
+        }
+        minuteUntilSwap.text = $"{Mathf.Floor(timeDone / 60f)}";
+        float decaSecond = timeDone % 60f;
+        float second = decaSecond % 10f;
+        float deciSecond = second % 1f;
+        float centiSecond = deciSecond % 0.1f;
+        decaSecond = Mathf.Floor(decaSecond / 10f);
+        second = Mathf.Floor(second);
+        deciSecond = Mathf.Floor(deciSecond * 10);
+        centiSecond = Mathf.Floor(centiSecond * 100);
+
+        secondUntilSwap.text = $"{decaSecond}\n{second}";
+        milliSecondUntilSwap.text = $"{deciSecond}\n{centiSecond}";
+    }
+}

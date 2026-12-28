@@ -66,8 +66,11 @@ public class AnimationManager : MonoBehaviour
         {
             transform.forward = setRotation;
             rootAnimPlaying = true;
-            rootMove = animator.deltaPosition.magnitude * transform.forward;
-            
+            Vector3 animatorRootForward = animator.rootRotation * Vector3.forward;
+            Vector3 rootMoveRot = setRotation * Vector3.Dot(animatorRootForward, animator.deltaPosition);
+            rootMoveRot += new Vector3(-setRotation.z, setRotation.y, setRotation.x)
+                * Vector3.Dot(new Vector3(-animatorRootForward.z, animatorRootForward.y, animatorRootForward.x), animator.deltaPosition);
+            rootMove = rootMoveRot;
         }
         else
             rootMove = Vector3.zero;

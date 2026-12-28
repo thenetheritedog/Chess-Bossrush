@@ -113,7 +113,7 @@ Rigidbody:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4599128119964149955}
   serializedVersion: 4
-  m_Mass: 1
+  m_Mass: 155.97
   m_Drag: 0
   m_AngularDrag: 0.05
   m_CenterOfMass: {x: 0, y: 0, z: 0}
@@ -129,9 +129,9 @@ Rigidbody:
   m_ImplicitTensor: 1
   m_UseGravity: 0
   m_IsKinematic: 0
-  m_Interpolate: 0
+  m_Interpolate: 1
   m_Constraints: 112
-  m_CollisionDetection: 0
+  m_CollisionDetection: 1
 --- !u!114 &7557108667295630903
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -144,8 +144,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ba5a4067c97bc024481b57df69d13481, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  rootMove: {x: 0, y: 0, z: 0}
+  rootAnimPlaying: 0
+  newAnimationPlaying: 0
   nextAttackAllowed: 0
+  rootMove: {x: 0, y: 0, z: 0}
   setRotation: {x: 0, y: 0, z: 0}
   weapon: {fileID: 2465418378972155566}
   weaponCollider: {fileID: 4369341387138892912}
@@ -162,7 +164,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   healthMax: 150
-  poiseMax: 26
+  poiseMax: 90
   poiseRecoverRate: 3
   poiseRecoverSpeed: 4
   biasToCurrentState: 0.813
@@ -181,50 +183,60 @@ MonoBehaviour:
   parry: {fileID: 8300000, guid: 4ece76562272baf40a650826461ac008, type: 3}
   hit: {fileID: 8300000, guid: a3346ebcafa31894281151a9b353510a, type: 3}
   poise: 0
-  currentState: 0
-  attack1:
-    animation: attack1
-    damage: 3
-    poiseDamage: 3
-    cooldownTime: 0
-    grab: 0
+  currentState: 1
+  combos:
+  - attacksInCombo:
+    - animation: attack1
+      damage: 15
+      poiseDamage: 15
+      grab: 0
+    - animation: attack3
+      damage: 15
+      poiseDamage: 15
+      grab: 0
+    - animation: attack4
+      damage: 15
+      poiseDamage: 15
+      grab: 0
+    - animation: attack5
+      damage: 15
+      poiseDamage: 15
+      grab: 0
+    cooldownTime: 3.63
     onCoolDown: 0
-  attack2:
-    animation: attack2
-    damage: 3
-    poiseDamage: 3
-    cooldownTime: 0.5
-    grab: 0
-    onCoolDown: 0
-  dashAttack:
-    animation: dashAttack
-    damage: 3
-    poiseDamage: 3
+    tooClose: 0
+    tooFar: 3.7
+    onlyStateAllowed: 11
+  - attacksInCombo:
+    - animation: dashAttack
+      damage: 15
+      poiseDamage: 17
+      grab: 0
     cooldownTime: 10
-    grab: 0
     onCoolDown: 0
-  currentAttack:
-    animation: 
-    damage: 0
-    poiseDamage: 0
+    tooClose: 2.75
+    tooFar: 8.99
+    onlyStateAllowed: 16
+  - attacksInCombo:
+    - animation: attack3
+      damage: 15
+      poiseDamage: 15
+      grab: 0
+    - animation: attack4
+      damage: 15
+      poiseDamage: 15
+      grab: 0
+    - animation: attack5
+      damage: 15
+      poiseDamage: 15
+      grab: 0
     cooldownTime: 0
-    grab: 0
     onCoolDown: 0
+    tooClose: 0
+    tooFar: 29.18
+    onlyStateAllowed: -1
+  currentAttackInCombo: 0
   anim: {fileID: 7557108667295630903}
-  attack3:
-    animation: attack3
-    damage: 3
-    poiseDamage: 3
-    cooldownTime: 0
-    grab: 0
-    onCoolDown: 0
-  attack4:
-    animation: attack4
-    damage: 3
-    poiseDamage: 3
-    cooldownTime: 5
-    grab: 0
-    onCoolDown: 0
 --- !u!1001 &24342217857048568
 PrefabInstance:
   m_ObjectHideFlags: 0

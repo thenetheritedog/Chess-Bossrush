@@ -9,12 +9,12 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6857323589003889423}
+  - component: {fileID: 3519117117642854133}
   - component: {fileID: 3631579037909478331}
   - component: {fileID: 5523793838877240167}
   - component: {fileID: 8616486759984550132}
-  - component: {fileID: 5793178418929864665}
   - component: {fileID: 1854676117111375284}
-  - component: {fileID: 3519117117642854133}
+  - component: {fileID: 5793178418929864665}
   m_Layer: 3
   m_Name: Boss1
   m_TagString: Untagged
@@ -40,6 +40,28 @@ Transform:
   - {fileID: 7715794008829752549}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 180, z: 0}
+--- !u!95 &3519117117642854133
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 556752577321561589}
+  m_Enabled: 1
+  m_Avatar: {fileID: 9000000, guid: 8ecac6a449ac82d44a84c6b68a3322ec, type: 3}
+  m_Controller: {fileID: 9100000, guid: 26a5e07b3c9585842b960d42298cd086, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 1
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!195 &3631579037909478331
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -93,9 +115,9 @@ Rigidbody:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 556752577321561589}
   serializedVersion: 4
-  m_Mass: 1
+  m_Mass: 156.3
   m_Drag: 0
-  m_AngularDrag: 0.05
+  m_AngularDrag: 0
   m_CenterOfMass: {x: 0, y: 0, z: 0}
   m_InertiaTensor: {x: 1, y: 1, z: 1}
   m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
@@ -109,9 +131,28 @@ Rigidbody:
   m_ImplicitTensor: 1
   m_UseGravity: 0
   m_IsKinematic: 0
-  m_Interpolate: 0
+  m_Interpolate: 1
   m_Constraints: 112
-  m_CollisionDetection: 0
+  m_CollisionDetection: 1
+--- !u!114 &1854676117111375284
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 556752577321561589}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ba5a4067c97bc024481b57df69d13481, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  rootAnimPlaying: 0
+  newAnimationPlaying: 0
+  nextAttackAllowed: 0
+  rootMove: {x: 0, y: 0, z: 0}
+  setRotation: {x: 0, y: 0, z: 0}
+  weapon: {fileID: 4385237251981884993}
+  weaponCollider: {fileID: 6843171494708004603}
 --- !u!114 &5793178418929864665
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -144,83 +185,57 @@ MonoBehaviour:
   parry: {fileID: 8300000, guid: 4ece76562272baf40a650826461ac008, type: 3}
   hit: {fileID: 8300000, guid: a3346ebcafa31894281151a9b353510a, type: 3}
   poise: 2.95
-  currentState: 0
-  attack1:
-    animation: attack1
-    damage: 5
-    poiseDamage: 4
-    cooldownTime: 0
-    grab: 0
+  currentState: 1
+  combos:
+  - attacksInCombo:
+    - animation: attack1
+      damage: 15
+      poiseDamage: 15
+      grab: 0
+    - animation: attack2
+      damage: 13
+      poiseDamage: 12
+      grab: 0
+    - animation: attack3
+      damage: 16
+      poiseDamage: 15
+      grab: 0
+    cooldownTime: 2
     onCoolDown: 0
-  attack2:
-    animation: attack2
-    damage: 4
-    poiseDamage: 6
-    cooldownTime: 0
-    grab: 0
+    tooClose: 0
+    tooFar: 2
+    onlyStateAllowed: 11
+  - attacksInCombo:
+    - animation: attack3
+      damage: 16
+      poiseDamage: 16
+      grab: 0
+    cooldownTime: 5
     onCoolDown: 0
-  dashAttack:
-    animation: attack3
-    damage: 13
-    poiseDamage: 15
+    tooClose: 1
+    tooFar: 4
+    onlyStateAllowed: 24
+  - attacksInCombo:
+    - animation: attack1
+      damage: 16
+      poiseDamage: 16
+      grab: 0
+    - animation: attack2
+      damage: 16
+      poiseDamage: 16
+      grab: 0
+    - animation: attack3
+      damage: 16
+      poiseDamage: 16
+      grab: 0
     cooldownTime: 0
-    grab: 0
     onCoolDown: 0
-  currentAttack:
-    animation: attack1
-    damage: 5
-    poiseDamage: 4
-    cooldownTime: 0
-    grab: 0
-    onCoolDown: 0
+    tooClose: 0
+    tooFar: 15
+    onlyStateAllowed: 4
+  currentAttackInCombo: 0
   anim: {fileID: 1854676117111375284}
-  attack3:
-    animation: attack3
-    damage: 15
-    poiseDamage: 20
-    cooldownTime: 0
-    grab: 0
-    onCoolDown: 0
   bossState: 0
---- !u!114 &1854676117111375284
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 556752577321561589}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ba5a4067c97bc024481b57df69d13481, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  rootMove: {x: 0, y: 0, z: 0}
-  nextAttackAllowed: 0
-  setRotation: {x: 0, y: 0, z: 0}
-  weapon: {fileID: 4385237251981884993}
-  weaponCollider: {fileID: 6843171494708004603}
---- !u!95 &3519117117642854133
-Animator:
-  serializedVersion: 7
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 556752577321561589}
-  m_Enabled: 1
-  m_Avatar: {fileID: 9000000, guid: 8ecac6a449ac82d44a84c6b68a3322ec, type: 3}
-  m_Controller: {fileID: 9100000, guid: 26a5e07b3c9585842b960d42298cd086, type: 2}
-  m_CullingMode: 0
-  m_UpdateMode: 0
-  m_ApplyRootMotion: 1
-  m_LinearVelocityBlending: 0
-  m_StabilizeFeet: 0
-  m_AnimatePhysics: 0
-  m_WarningMessage: 
-  m_HasTransformHierarchy: 1
-  m_AllowConstantClipSamplingOptimization: 1
-  m_KeepAnimatorStateOnDisable: 0
-  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &1902199879184756881
 GameObject:
   m_ObjectHideFlags: 0

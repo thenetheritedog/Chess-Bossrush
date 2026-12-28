@@ -6,7 +6,7 @@ using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
 
-public class FighterPlayerManager : MonoBehaviour
+public class FighterPlayerManager : MonoBehaviour, IDataPersistence
 {
     public CameraManager cam { get; private set; }
     public PlayerMovement move { get; private set; }
@@ -52,10 +52,8 @@ public class FighterPlayerManager : MonoBehaviour
         cam = FindAnyObjectByType<CameraManager>();
         move = GetComponent<PlayerMovement>();
         anim = GetComponent<AnimationManager>();
-        health = healthMax;
-
+        DataPersitenceManager.instance.SetUpNewScene();
     }
-
     private void Update()
     {
         if (Time.timeScale != 1f)
@@ -76,7 +74,6 @@ public class FighterPlayerManager : MonoBehaviour
         }
 
     }
-
     public void Parry(bool hold)
     {
 
@@ -146,7 +143,6 @@ public class FighterPlayerManager : MonoBehaviour
         state = PlayerState.Attack;
 
     }
-
     private void OnTriggerEnter(Collider other)
     {
         if (other.GetComponent<Weapon>() == null)
@@ -210,11 +206,13 @@ public class FighterPlayerManager : MonoBehaviour
                 state = PlayerState.PoiseBroken;
                 poise = 0;
             }
+            other.enabled = false;
         }
     }
     public IEnumerator GoBackToMenu()
     {
         yield return new WaitForSeconds(14f);
+        DataPersitenceManager.instance.NewGame();
         SceneManager.LoadScene(0);
     }
     IEnumerator PoiseGoDown()
@@ -254,7 +252,16 @@ public class FighterPlayerManager : MonoBehaviour
         Time.timeScale = 1f;
 
     }
-   
+    public void LoadData(GameData data)
+    {
+        health = data.healthPlayer * healthMax;
+        poise = data.poisePlayer * poiseMax;
+    }
+    public void SaveData(ref GameData data)
+    {
+        data.healthPlayer = health / healthMax;
+        data.healthBoss = poise / poiseMax;
+    }
 }
 public enum PlayerState
 {

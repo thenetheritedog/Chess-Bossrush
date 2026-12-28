@@ -63,19 +63,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   removeRootMotion: 0
---- !u!114 &-6487517365368810514
-MonoBehaviour:
-  m_ObjectHideFlags: 1
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c313de64111acec4eb636ffa5e15168f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  removeRootMotion: 0
 --- !u!114 &-6193684786349212354
 MonoBehaviour:
   m_ObjectHideFlags: 1
@@ -180,6 +167,19 @@ AnimatorStateTransition:
   m_InterruptionSource: 0
   m_OrderedInterruption: 1
   m_CanTransitionToSelf: 1
+--- !u!114 &-2708568525573290254
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c313de64111acec4eb636ffa5e15168f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  removeRootMotion: 0
 --- !u!1102 &-2554341577487067368
 AnimatorState:
   serializedVersion: 6
@@ -580,7 +580,7 @@ AnimatorState:
   m_CycleOffset: 0
   m_Transitions: []
   m_StateMachineBehaviours:
-  - {fileID: -6487517365368810514}
+  - {fileID: -2708568525573290254}
   m_Position: {x: 50, y: 50, z: 0}
   m_IKOnFeet: 0
   m_WriteDefaultValues: 1
@@ -590,7 +590,7 @@ AnimatorState:
   m_CycleOffsetParameterActive: 0
   m_TimeParameterActive: 0
   m_Motion: {fileID: -312513411494955252, guid: 8ecac6a449ac82d44a84c6b68a3322ec, type: 3}
-  m_Tag: 
+  m_Tag: death
   m_SpeedParameter: 
   m_MirrorParameter: 
   m_CycleOffsetParameter: 

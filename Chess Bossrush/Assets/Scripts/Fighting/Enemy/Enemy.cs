@@ -8,7 +8,7 @@ using UnityEngine.AI;
 using UnityEngine.SceneManagement;
 using Random = UnityEngine.Random;
 
-public class Enemy : MonoBehaviour
+public class Enemy : MonoBehaviour, IDataPersistence
 {
     [Header("BossCombatProperties")]
 
@@ -88,8 +88,6 @@ public class Enemy : MonoBehaviour
     public Coroutine poiseCoroutine;
     protected Coroutine parryCoroutine;
 
-
-
     void Start()
     {
         rb = GetComponent<Rigidbody>();
@@ -101,22 +99,20 @@ public class Enemy : MonoBehaviour
         agent.updateRotation = true;
         agent.autoBraking = true;
         agent.stoppingDistance = distanceUntilHit;
-
-        
     }
     void FixedUpdate()
     {
         grounded = GroundCheck();
 
         agent.nextPosition = transform.position;
-        lookAtTarget = transform.position - player.transform.position;
+        lookAtTarget = player.transform.position - transform.position;
 
         distanceToPlayer = lookAtTarget.magnitude;
 
         if (currentState == EnemyBaseState.Dead)
         {
-            rb.linearVelocity = anim.rootMove;
-            
+            rb.linearVelocity = anim.rootMove/Time.fixedDeltaTime;
+            poise = poiseMax;
             return;
         }
         
@@ -132,26 +128,19 @@ public class Enemy : MonoBehaviour
             if (currentState != EnemyBaseState.Block)
                 anim.animator.SetBool("blocking", false);
         }
-
-        if (!anim.rootAnimPlaying)
-            UsingStates();
-        else
-            rb.linearVelocity = anim.rootMove / Time.fixedDeltaTime;
-
+        UsingStates();
     }
     private void Update()
     {
+        if (currentState == EnemyBaseState.Dead)
+            return;
         if (poiseRecover)
         {
             poise -= poiseRecoverRate * Time.deltaTime * health / healthMax;
 
         }
         poise = Mathf.Max(0, poise);
-        if (currentState == EnemyBaseState.Dead)
-        {
-            transform.position += anim.rootMove;
-            poise = poiseMax;
-        }
+        
         if (poise > poiseMax)
         {
             anim.AnimationPlay("stagger", true);
@@ -241,7 +230,7 @@ public class Enemy : MonoBehaviour
                     break;
                 default:
                     state = EnemyBaseState.Run;
-                    if (currentState == EnemyBaseState.Run && Vector3.Angle(-transform.forward, lookAtTarget) < 15)
+                    if (currentState == EnemyBaseState.Run && Vector3.Angle(transform.forward, lookAtTarget) < 15)
                         willingToChange = true;
                         mayChange = true;
                     break;
@@ -263,10 +252,56 @@ public class Enemy : MonoBehaviour
             StartCoroutine(RandomizeAction());
         }
     }
-
     protected virtual EnemyBaseState OverrideStateSwitch()
     {
         return currentState;
+    }
+    protected virtual void AttackSwitching()
+    {
+        currentCombo = null;
+        List<Combo> combosAllowed = new List<Combo>();
+        foreach (Combo combo in combos)
+        {
+            if (combo.Conditions(distanceToPlayer, currentState))
+                combosAllowed.Add(combo);
+            Debug.Log($"Current Combo amount that should happen is {combosAllowed.Count} :3");
+        }
+        if (combosAllowed.Count > 0 && Vector3.Angle(transform.forward, lookAtTarget) < 15)
+        {
+            currentCombo = combosAllowed[Random.Range(0, combosAllowed.Count)];
+            currentState = EnemyBaseState.Attacking;
+            anim.newAnimationPlaying = false;
+            anim.AnimationPlay(currentCombo.attacksInCombo[0].UseValues(weapon), true);
+            Debug.Log(currentCombo.attacksInCombo[0].animation);
+        }
+
+        currentAttackInCombo = -1;
+
+    }
+    protected Attacks GiveNewAttackState()
+    {
+        Combo comboChange = currentCombo;
+        if (comboChange is null)
+            return null;
+        if (anim.newAnimationPlaying)
+        {
+            currentAttackInCombo++;
+            if (currentAttackInCombo == currentCombo.attacksInCombo.Length)
+            {
+                currentState = EnemyBaseState.Idle;
+                StartCoroutine(currentCombo.CoolDown());
+                currentCombo = null;
+                currentAttackInCombo = -1;
+                Debug.Log("ComboOver");
+                return null;
+            }
+            anim.newAnimationPlaying = false;
+        }
+
+        currentCombo = comboChange;
+        if (currentAttackInCombo < 0)
+            return comboChange.attacksInCombo[0];
+        return comboChange.attacksInCombo[currentAttackInCombo];
     }
     protected virtual void UsingStates()
     {
@@ -274,7 +309,9 @@ public class Enemy : MonoBehaviour
         lookAtTarget = Vector3.ProjectOnPlane(lookAtTarget, Vector3.up);
         if (anim.rootAnimPlaying)
         {
-            anim.setRotation = Vector3.RotateTowards(transform.forward, lookAtTarget.normalized, Time.deltaTime, 1);
+            float changeOfRotation = currentState == EnemyBaseState.Hit ? Time.deltaTime : Time.deltaTime * 6f;
+            anim.setRotation = Vector3.RotateTowards(transform.forward, lookAtTarget.normalized, Time.deltaTime, 1f);
+            rb.linearVelocity = anim.rootMove/Time.fixedDeltaTime;
             return;
         }
         if (untilParry != 0)
@@ -322,32 +359,10 @@ public class Enemy : MonoBehaviour
                 break;
         }
     }
-
-    protected virtual void AttackSwitching()
-    {
-        currentCombo = null;
-        List<Combo> combosAllowed = new List<Combo>();
-        foreach (Combo combo in combos)
-        {
-            if (combo.Conditions(distanceToPlayer,currentState))
-                combosAllowed.Add(combo);
-            Debug.Log($"Current Combo amount that should happen is {combosAllowed.Count} :3");
-        }
-        if (combosAllowed.Count > 0 && Vector3.Angle(-transform.forward, lookAtTarget) < 15)
-        {
-            currentCombo = combosAllowed[Random.Range(0, combosAllowed.Count)];
-            currentState = EnemyBaseState.Attacking;
-            anim.AnimationPlay(currentCombo.attacksInCombo[0].UseValues(weapon),true);
-            Debug.Log(currentCombo.attacksInCombo[0].animation);
-        }
-        
-        currentAttackInCombo = -1;
-        
-    }
     protected virtual void DoingOverrideStates()
     {
         if (currentState == EnemyBaseState.Attacking && !anim.rootAnimPlaying)
-        {
+        {  
             if (Vector3.Angle(transform.forward, lookAtTarget) > 15)
             {
                 currentState = EnemyBaseState.Idle;
@@ -359,7 +374,6 @@ public class Enemy : MonoBehaviour
         if (anim.rootAnimPlaying)
             return;
     }
-
     protected void OnTriggerEnter(Collider other)
     {
         lookAtTarget = player.transform.position - transform.position;
@@ -385,8 +399,9 @@ public class Enemy : MonoBehaviour
                     StartCoroutine(FighterPlayerManager.OverTheTopEffects());
                     currentState = EnemyBaseState.Attacking;
                     currentCombo = combos[2];
-                    currentAttackInCombo = -1;
+                    currentAttackInCombo = -2;
                     currentAttack = currentCombo.attacksInCombo[0];
+                    currentAttack.UseValues(weapon);
 
                     untilParry = 0;
                     player.anim.AnimationPlay("hit", true);
@@ -403,10 +418,11 @@ public class Enemy : MonoBehaviour
                     player.Parried();
                     weapon.hitParticle.Emit(20);
                 }
+                other.enabled = false;
             }
             else
             {
-                if (!anim.rootAnimPlaying || anim.animator.GetBool("blocking"))
+                if (!weapon.GetComponent<Collider>().enabled || anim.animator.GetBool("blocking"))
                 {
                     anim.AnimationPlay("hit", true);
                     currentState = EnemyBaseState.Hit;
@@ -414,6 +430,7 @@ public class Enemy : MonoBehaviour
                 AudioClipTemp.PlayAudio(hit, transform.position);
                 weapon.hitParticle.Emit(40);
             }
+            
             player.gameUI.SetEnemyHealth(health / healthMax);
 
             if (poiseCoroutine != null)
@@ -431,7 +448,6 @@ public class Enemy : MonoBehaviour
             }
         }
     }
-
     protected IEnumerator RandomizeAction()
     {
         willingToChange = false;
@@ -439,7 +455,6 @@ public class Enemy : MonoBehaviour
         willingToChange = true;
         ranAction = Random.Range(0f,1f);
     }
-
     public IEnumerator PoiseGoDown()
     {
         poiseRecover = false;
@@ -450,7 +465,6 @@ public class Enemy : MonoBehaviour
         }
         finally {}
     }
-
     protected IEnumerator ResetParry()
     {
         try
@@ -460,7 +474,6 @@ public class Enemy : MonoBehaviour
         }
         finally { }
     }
-
     protected IEnumerator GoToNextScene()
     {
         yield return new WaitForSeconds(13f);
@@ -470,38 +483,23 @@ public class Enemy : MonoBehaviour
         else
             SceneManager.LoadScene(0);
     }
-
     public void Parried()
     {
         if (poiseCoroutine != null)
             StopCoroutine(poiseCoroutine);
         poiseCoroutine = StartCoroutine(PoiseGoDown());
     }
-
-    protected Attacks GiveNewAttackState()
+    public void LoadData(GameData data)
     {
-        Combo comboChange = currentCombo;
-        if (comboChange is null)
-            return null;
-        if (anim.newAnimationPlaying)
-        {
-            currentAttackInCombo++;
-            if (currentAttackInCombo == currentCombo.attacksInCombo.Length)
-            {
-                currentState = EnemyBaseState.Idle;
-                StartCoroutine(currentCombo.CoolDown());
-                currentCombo = null;
-                currentAttackInCombo = -1;
-                Debug.Log("ComboOver");
-                return null;
-            }
-            anim.newAnimationPlaying = false;
-        }
-        
-        currentCombo = comboChange;
-        return comboChange.attacksInCombo[currentAttackInCombo];
+        health = data.healthBoss * healthMax;
+        poise = data.poiseBoss * poiseMax;
     }
-    
+    public void SaveData(ref GameData data)
+    {
+        data.healthBoss = health/healthMax;
+        data.poiseBoss = poise/poiseMax;
+        data.currentFight = SceneManager.GetActiveScene().buildIndex;
+    }
 }
 
 [Flags]

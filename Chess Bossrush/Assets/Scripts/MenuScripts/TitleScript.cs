@@ -18,6 +18,7 @@ public class TitleScript : MenuScript
         fight.RegisterCallback<ClickEvent>(LoadSceneNeeded);
         chess.RegisterCallback<ClickEvent>(LoadSceneNeeded);
         quit.RegisterCallback<ClickEvent>(Quit);
+        DataPersitenceManager.instance.NewGame();
     }
 
     void RemoveOverview(ClickEvent evt)
@@ -29,10 +30,10 @@ public class TitleScript : MenuScript
     {
         if (evt.currentTarget == fight)
         {
-            SceneManager.LoadScene("MovementTesting");
+            SceneManager.LoadScene(2);
         }
         else
-            SceneManager.LoadScene("ChessNew");
+            SceneManager.LoadScene(1);
     }
 
     void Quit(ClickEvent evt)

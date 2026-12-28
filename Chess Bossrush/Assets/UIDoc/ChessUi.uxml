@@ -1,0 +1,12 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="False">
+    <Style src="project://database/Assets/UIDoc/Stylesheet.uss?fileID=7433441132597879392&amp;guid=51bb85bde2cbe894e9dc2cb680bff215&amp;type=3#Stylesheet" />
+    <ui:VisualElement name="ROOT" class="label visualElement" style="flex-grow: 1; align-self: flex-end;">
+        <ui:VisualElement name="Timer" class="visualElement" style="flex-grow: 0; width: 81px; align-self: auto; justify-content: flex-start; align-items: auto; background-color: rgb(203, 187, 165); align-content: auto;">
+            <ui:Label text="3" name="MinuteUntilSwap" class="timerText" />
+            <ui:Label text=":" name="InbetweenColon" class="timerText" style="rotate: 90deg; transform-origin: center; translate: 50% 0;" />
+            <ui:Label text="0&#10;0" name="SecondUntilSwap" class="timerText" />
+            <ui:Label text=":" name="InbetweenColon" class="timerText" style="rotate: 90deg; transform-origin: center; translate: 50% 0;" />
+            <ui:Label text="0&#10;0" name="MilliSecondUntilSwap" class="timerText" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

@@ -1,24 +1,21 @@
 
 using System;
 using System.Collections;
-
 using System.Xml.Linq;
+using ChessEngine.Bot;
+using ChessEngine.Core;
+
 using TMPro;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 using UnityEngine.TextCore.Text;
 using UnityEngine.UI;
-using ChessEngine.Core;
-using UnityEngine.Rendering;
+
 
 public class BoardLogic : MonoBehaviour, IDataPersistence
 {
-
-
-
     public EquinPieceLogic[] equinBoardState; 
-
-
     public bool blackTurn = false;
 
     [Header("PieceInstances")]
@@ -48,7 +45,7 @@ public class BoardLogic : MonoBehaviour, IDataPersistence
     [SerializeField] Volume volume;
     [SerializeField] AudioClip take;
     [SerializeField] EnemyBot enemyBot;
-    [SerializeField] DataPersitenceManager dataPersitenceManager;
+
 
     string relayFEN;
     
@@ -74,10 +71,12 @@ public class BoardLogic : MonoBehaviour, IDataPersistence
 
     public void LoadData(GameData data)
     {
-        for (int i = 0; i < 64; i++)
-        {
-            Instantiate(litSquareInst, transform);
-        }
+        
+        if (transform.childCount == 0)
+            for (int i = 0; i < 64; i++)
+            {
+                Instantiate(litSquareInst, transform);
+            }
 
         upgradeShowDefaultPlace = upgradeShow.transform.position;
         upgradeShow.transform.position = upgradeShowDefaultPlace + Vector3.left * 10;
@@ -86,6 +85,13 @@ public class BoardLogic : MonoBehaviour, IDataPersistence
         relayFEN = data.savedFENGame;
         
         LoadFEN();
+        enemyBot.stateOfCalc = EnemyBot.StateOfCalc.None;
+        enemyBot.bot = new ChessBot(PieceColor.Black, ChessEngine);
+        StopCoroutine(enemyBot.MovingToPosAnimation());
+        FindAnyObjectByType<ChessPlayerScript>().pieceUsing = null;
+        RemoveAllLitUpSquares();
+        if (ChessEngine.CurrentColor == PieceColor.Black)
+            enemyBot.MakeMove(ChessEngine);
     }
     
     public void LightUpPlayableSquares(EquinPieceLogic piece)
@@ -196,20 +202,10 @@ public class BoardLogic : MonoBehaviour, IDataPersistence
             winText.text = "Draw :(";
         }
     }
-
     public static void RematchGame()
     {
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
-
-
-    public void FlipBoardToFEN()
-    {
-        relayFEN = ChessEngine.Fen;
-        
-        
-    }
-
     public void LoadFEN()
     {
         if (relayFEN == null)

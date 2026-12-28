@@ -3,16 +3,23 @@ using UnityEngine.UIElements;
 
 public class InGameUI : MenuScript
 {
+    
     VisualElement hpFillPlayer;
     VisualElement hpFillEnemy;
     VisualElement poiseFillPlayer;
     VisualElement poiseFillEnemy;
-
+    Label minuteUntilSwap;
+    Label secondUntilSwap;
+    Label milliSecondUntilSwap;
+    Timer timer;
     protected override void OnRootReady()
     {
-        
+        timer = new Timer(minuteUntilSwap, secondUntilSwap, milliSecondUntilSwap);
     }
-
+    private void Update()
+    {
+        timer.UpdateText();
+    }
     public void SetPlayerHealth(float percentage)
     {
         hpFillPlayer.style.width = new StyleLength(Length.Percent(percentage * 100));

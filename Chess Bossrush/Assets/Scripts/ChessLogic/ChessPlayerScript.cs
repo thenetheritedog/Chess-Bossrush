@@ -6,7 +6,7 @@ public class ChessPlayerScript : MonoBehaviour
 {
     
 
-    [SerializeField] EquinPieceLogic pieceUsing;
+    public EquinPieceLogic pieceUsing;
     [SerializeField] BoardLogic board;
     public Vector2 mousePos;
     [SerializeField] bool isPromotion = false;
@@ -18,7 +18,7 @@ public class ChessPlayerScript : MonoBehaviour
     Vector3 mouseMoveCam;
     private void Start()
     {
-        
+        DataPersitenceManager.instance.SetUpNewScene();
         Application.targetFrameRate = 60;
     }
 

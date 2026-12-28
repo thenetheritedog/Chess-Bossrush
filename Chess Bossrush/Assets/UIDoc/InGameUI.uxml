@@ -21,5 +21,14 @@
                 <ui:VisualElement name="triangle" class="visualElement" style="align-self: center; justify-content: flex-end; align-items: center; width: 4%; height: 116%; margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; flex-direction: column; align-content: center; background-color: rgba(202, 151, 41, 0); border-top-left-radius: 0; border-top-right-radius: 0; border-bottom-right-radius: 0; border-bottom-left-radius: 0; border-top-width: 0; border-right-width: 0; border-bottom-width: 0; border-left-width: 0; border-left-color: rgb(154, 77, 44); border-right-color: rgb(154, 77, 44); border-top-color: rgb(154, 77, 44); border-bottom-color: rgb(154, 77, 44); background-image: url(&quot;project://database/Assets/UI%20Toolkit/UnityThemes/UnityDefaultRuntimeTheme.tss?fileID=-1087164816274819069&amp;guid=95d667ec8eb433d419571eece3b9d293&amp;type=3#arrow-right@2x&quot;); background-size: 250% 279%; -unity-background-image-tint-color: rgb(154, 77, 44);" />
             </ui:VisualElement>
         </ui:VisualElement>
+        <ui:VisualElement name="TimerContainer" class="label visualElement" style="flex-grow: 1; align-self: flex-end; position: absolute; align-content: flex-start; bottom: 0; top: 0;">
+            <ui:VisualElement name="Timer" class="visualElement" style="flex-grow: 0; width: 81px; align-self: auto; justify-content: flex-start; align-items: auto; background-color: rgb(203, 187, 165); align-content: auto; top: auto; bottom: auto;">
+                <ui:Label text="3" name="MinuteUntilSwap" class="timerText" />
+                <ui:Label text=":" name="InbetweenColon" class="timerText" style="rotate: 90deg; transform-origin: center; translate: 50% 0;" />
+                <ui:Label text="0&#10;0" name="SecondUntilSwap" class="timerText" />
+                <ui:Label text=":" name="InbetweenColon" class="timerText" style="rotate: 90deg; transform-origin: center; translate: 50% 0;" />
+                <ui:Label text="0&#10;0" name="MilliSecondUntilSwap" class="timerText" />
+            </ui:VisualElement>
+        </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

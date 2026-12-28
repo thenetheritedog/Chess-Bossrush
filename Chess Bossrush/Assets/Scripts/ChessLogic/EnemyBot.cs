@@ -4,43 +4,61 @@ using System.Linq;
 using System.Collections;
 using NUnit.Framework;
 using ChessEngine.Bot;
-using System.Threading.Tasks;
+using System.Threading;
 
 public class EnemyBot : MonoBehaviour
 {
     [SerializeField] BoardLogic board;
-    ChessBot bot;
+    public ChessBot bot;
+    public enum StateOfCalc
+    {
+        None,
+        Calculating,
+        MakingMove,
+    }
+    public StateOfCalc stateOfCalc;
 
     private void Start()
     {
-        
+
     }
 
 
     public async void MakeMove(Engine engine)
     {
-        if (bot == null)
-            bot = new ChessBot(PieceColor.Black, engine);
+        stateOfCalc = StateOfCalc.Calculating;
+
+
+
         var move = await bot.ChooseBestAsync();
-        
+
+        if (stateOfCalc == StateOfCalc.None || this == null)
+        {
+            return;
+        } 
+        stateOfCalc = StateOfCalc.MakingMove;
         StartCoroutine(MovingToPosAnimation(move.From,move.To,move.Promotion));
     }
 
-    IEnumerator MovingToPosAnimation(Position from, Position to, PieceType? promotion)
+    public IEnumerator MovingToPosAnimation(Position from = new Position(), Position to = new Position(), PieceType? promotion = null)
     {
-        if (board.equinBoardState[from.ToIndex()] == null)
-            yield return new WaitForSeconds(0.1f);
         if (promotion.Value == PieceType.None)
             promotion = null;
         EquinPieceLogic pieceSelected = board.equinBoardState[from.ToIndex()];
+        if (stateOfCalc != StateOfCalc.MakingMove)
+            yield break;
         pieceSelected.UsePiece();
         pieceSelected.UpdatePiecePos(board.transform.GetChild(from.ToIndex()).transform.localPosition);
         pieceSelected.isSelectedRightNow = true;
         yield return new WaitForSeconds(0.5f);
+        if (stateOfCalc != StateOfCalc.MakingMove)
+            yield break;
         pieceSelected.UpdatePiecePos(board.transform.GetChild(to.ToIndex()).transform.localPosition);
         yield return new WaitForSeconds(0.5f);
+        if (stateOfCalc != StateOfCalc.MakingMove)
+            yield return null;
         board.UpdateBoardPos(from, to, promotion);
         board.RemoveAllLitUpSquares();
-        
+        stateOfCalc = StateOfCalc.None;
     }
 }
