@@ -40,6 +40,19 @@ public class InputChess : MonoBehaviour
     //{
     //    boardLogic.EndGame();
     //}
-
+    public void OnPrevious(InputValue inputVal)
+    {
+        if (Time.timeScale == 1f)
+            Time.timeScale = 60f;
+        else
+            Time.timeScale = 1f;
+        if (Timer.timerInstance.stopTime)
+            Timer.timerInstance.StopTimer();
+    }
+    public void OnNext(InputValue inputVal)
+    {
+        Timer.timerInstance.StopTimer();
+        Time.timeScale = 1f;
+    }
 
 }

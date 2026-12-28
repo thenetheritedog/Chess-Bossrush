@@ -68,7 +68,7 @@ public class FighterPlayerManager : MonoBehaviour, IDataPersistence
 
 
         anim.animator.SetBool("grounded", move.grounded);
-        if (!move.grounded)
+        if (!move.grounded && state != PlayerState.Dead)
         {
             anim.RemoveRootMotion();
         }
@@ -76,6 +76,8 @@ public class FighterPlayerManager : MonoBehaviour, IDataPersistence
     }
     public void Parry(bool hold)
     {
+        if (state == PlayerState.Dead)
+            return;
 
         if (hold && move.grounded && (!anim.rootAnimPlaying || anim.animator.GetCurrentAnimatorStateInfo(0).normalizedTime > 1f))
         {
@@ -106,6 +108,9 @@ public class FighterPlayerManager : MonoBehaviour, IDataPersistence
     }
     public void AttackBehavior()
     {
+
+        if (state == PlayerState.Dead)
+            return;
         StopAllCoroutines();
         bool crossfade = false;
 
@@ -145,10 +150,9 @@ public class FighterPlayerManager : MonoBehaviour, IDataPersistence
     }
     private void OnTriggerEnter(Collider other)
     {
-        if (other.GetComponent<Weapon>() == null)
-        {
+
+        if (other.GetComponent<Weapon>() == null || state == PlayerState.Dead)
             return;
-        }
         if (other.transform.root.gameObject.GetComponent<Enemy>() != null && state != PlayerState.Dodge)
         {
             Weapon weaponEnemy = other.gameObject.GetComponent<Weapon>();
@@ -194,9 +198,11 @@ public class FighterPlayerManager : MonoBehaviour, IDataPersistence
 
             if (health < 0)
             {
-                if (state == PlayerState.Dead)
-                    return;
                 anim.AnimationPlay("death", true);
+                if (!Timer.timerInstance.stopTime)
+                {
+                    Timer.timerInstance.StopTimer();
+                }
                 StartCoroutine(GoBackToMenu());
                 state = PlayerState.Dead;
             }

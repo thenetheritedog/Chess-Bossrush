@@ -10,6 +10,7 @@ public class EnemyBot : MonoBehaviour
 {
     [SerializeField] BoardLogic board;
     public ChessBot bot;
+    bool playerStoppedTime;
     public enum StateOfCalc
     {
         None,
@@ -27,8 +28,13 @@ public class EnemyBot : MonoBehaviour
     public async void MakeMove(Engine engine)
     {
         stateOfCalc = StateOfCalc.Calculating;
-
-
+        if (!Timer.timerInstance.stopTime)
+        {
+            playerStoppedTime = false;
+            Timer.timerInstance.StopTimer();
+        }
+        else
+            playerStoppedTime = true;
 
         var move = await bot.ChooseBestAsync();
 
@@ -60,5 +66,7 @@ public class EnemyBot : MonoBehaviour
         board.UpdateBoardPos(from, to, promotion);
         board.RemoveAllLitUpSquares();
         stateOfCalc = StateOfCalc.None;
+        if (!playerStoppedTime && Timer.timerInstance.stopTime)
+            Timer.timerInstance.StopTimer();
     }
 }

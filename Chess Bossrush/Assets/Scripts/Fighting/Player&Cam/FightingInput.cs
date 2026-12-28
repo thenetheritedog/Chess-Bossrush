@@ -65,5 +65,14 @@ public class FightingInput : MonoBehaviour
             Time.timeScale = 60f;
         else
             Time.timeScale = 1f;
+        if (Timer.timerInstance.stopTime && playerManager.state != PlayerState.Dead && FindAnyObjectByType<Enemy>().currentState != EnemyBaseState.Dead)
+            Timer.timerInstance.StopTimer();
+    }
+    public void OnNext(InputValue inputVal)
+    {
+        if (playerManager.state == PlayerState.Dead || FindAnyObjectByType<Enemy>().currentState == EnemyBaseState.Dead)
+            return;
+        Timer.timerInstance.StopTimer();
+        Time.timeScale = 1f;
     }
 }

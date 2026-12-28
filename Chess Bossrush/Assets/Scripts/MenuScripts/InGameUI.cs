@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UIElements;
 
-public class InGameUI : MenuScript
+public class InGameUI : MenuScript, IDataPersistence
 {
     
     VisualElement hpFillPlayer;
@@ -20,6 +20,13 @@ public class InGameUI : MenuScript
     {
         timer.UpdateText();
     }
+
+    public void LoadData(GameData data) 
+    {
+        SetPlayerHealth(data.healthPlayer);
+        SetEnemyHealth(data.healthBoss);
+    }
+    public void SaveData(ref GameData data) { }
     public void SetPlayerHealth(float percentage)
     {
         hpFillPlayer.style.width = new StyleLength(Length.Percent(percentage * 100));

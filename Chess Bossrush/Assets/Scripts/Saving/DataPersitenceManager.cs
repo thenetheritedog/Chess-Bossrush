@@ -25,7 +25,7 @@ public class DataPersitenceManager : MonoBehaviour
             Destroy(gameObject);
             return;
         }
-
+        NewGame();
         instance = this;
         DontDestroyOnLoad(gameObject);
     }

@@ -128,6 +128,8 @@ public class PlayerMovement : MonoBehaviour
     }
     public void UpdateMovementVal(Vector2 moveInputUpd)
     {
+        if (playerMan.state == PlayerState.Dead)
+            return;
         moveInput = moveInputUpd;
         if (playerMan.anim.animator.GetCurrentAnimatorStateInfo(0).normalizedTime > 1f && !playerMan.anim.animator.GetBool("blocking"))
             playerMan.anim.AnimationPlay("default", false, 0.1f);

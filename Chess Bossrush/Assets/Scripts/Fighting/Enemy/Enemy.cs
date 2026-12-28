@@ -443,6 +443,10 @@ public class Enemy : MonoBehaviour, IDataPersistence
             if (health < 0)
             {
                 currentState = EnemyBaseState.Dead;
+                if (!Timer.timerInstance.stopTime)
+                {
+                    Timer.timerInstance.StopTimer();
+                }
                 anim.AnimationPlay("death", true);
                 StartCoroutine(GoToNextScene());
             }
@@ -495,9 +499,7 @@ public class Enemy : MonoBehaviour, IDataPersistence
         health = data.healthBoss * healthMax;
         Debug.Log(health);
         poise = data.poiseBoss * poiseMax;
-        if (player == null)
-            player = FindAnyObjectByType<FighterPlayerManager>();
-        player.gameUI.SetEnemyHealth(health/healthMax);
+        
     }
     public void SaveData(ref GameData data)
     {

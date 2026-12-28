@@ -40,6 +40,8 @@ class Timer
     Label milliSecondUntilSwap;
     int sceneLoadingWhenFin =1;
     float timeDone = 60;
+    public bool stopTime { get; private set; } = false;
+    public static Timer timerInstance;
 
     
     public Timer(Label minute, Label second, Label milliSecond, int sceneLoad =1, float timeStart = 60)
@@ -49,12 +51,17 @@ class Timer
         milliSecondUntilSwap = milliSecond;
         sceneLoadingWhenFin = sceneLoad;
         timeDone = timeStart;
+        timerInstance = this;
         Debug.Log(sceneLoadingWhenFin);
     }
 
+    public void StopTimer()
+    {
+        stopTime = !stopTime;
+    }
     public void UpdateText()
     {
-        if (Time.timeScale == 0)
+        if (Time.timeScale == 0 || stopTime)
             return;
         timeDone -= Time.deltaTime;
         
