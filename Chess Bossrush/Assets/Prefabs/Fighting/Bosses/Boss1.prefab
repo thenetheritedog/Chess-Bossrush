@@ -184,7 +184,7 @@ MonoBehaviour:
   block: {fileID: 8300000, guid: 5d8713a8182a01e4daaad5159477f32e, type: 3}
   parry: {fileID: 8300000, guid: 4ece76562272baf40a650826461ac008, type: 3}
   hit: {fileID: 8300000, guid: a3346ebcafa31894281151a9b353510a, type: 3}
-  poise: 2.95
+  poise: 0
   currentState: 1
   combos:
   - attacksInCombo:

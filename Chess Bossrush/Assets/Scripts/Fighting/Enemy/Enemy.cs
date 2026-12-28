@@ -94,11 +94,11 @@ public class Enemy : MonoBehaviour, IDataPersistence
         agent = GetComponent<NavMeshAgent>();
         anim = GetComponent<AnimationManager>();
         player = FindAnyObjectByType<FighterPlayerManager>();
-        health = healthMax;
         agent.updatePosition = true;
         agent.updateRotation = true;
         agent.autoBraking = true;
         agent.stoppingDistance = distanceUntilHit;
+        DataPersitenceManager.instance.SetUpNewScene();
     }
     void FixedUpdate()
     {
@@ -383,9 +383,9 @@ public class Enemy : MonoBehaviour, IDataPersistence
 
         if (other.GetComponent<Weapon>() != null)
         {
-            Weapon weapon = other.GetComponent<Weapon>();
-            health -= currentState != EnemyBaseState.Block ? weapon.damageDealt : weapon.damageDealt / 4;
-            poise += currentState != EnemyBaseState.Block ? weapon.poiseDealt : weapon.poiseDealt / 2;
+            Weapon weaponOther = other.GetComponent<Weapon>();
+            health -= currentState != EnemyBaseState.Block ? weaponOther.damageDealt : weaponOther.damageDealt / 4;
+            poise += currentState != EnemyBaseState.Block ? weaponOther.poiseDealt : weaponOther.poiseDealt / 2;
             if (currentState == EnemyBaseState.Block && Vector3.Angle(transform.forward, lookAtTarget.normalized) < 15f)
             {
                 AudioClipTemp.PlayAudio(block, transform.position);
@@ -395,7 +395,7 @@ public class Enemy : MonoBehaviour, IDataPersistence
                     AudioClipTemp.PlayAudio(parry, transform.position);
                     glareParticles.Emit(1);
                     parryParticles.Emit(20);
-                    weapon.hitParticle.Emit(20);
+                    weaponOther.hitParticle.Emit(20);
                     StartCoroutine(FighterPlayerManager.OverTheTopEffects());
                     currentState = EnemyBaseState.Attacking;
                     currentCombo = combos[2];
@@ -416,7 +416,7 @@ public class Enemy : MonoBehaviour, IDataPersistence
                     
                     untilParry++;
                     player.Parried();
-                    weapon.hitParticle.Emit(20);
+                    weaponOther.hitParticle.Emit(20);
                 }
                 other.enabled = false;
             }
@@ -478,6 +478,7 @@ public class Enemy : MonoBehaviour, IDataPersistence
     {
         yield return new WaitForSeconds(13f);
         int sceneLoading = SceneManager.GetActiveScene().buildIndex + 1;
+        DataPersitenceManager.instance.NewGame();
         if (sceneLoading < SceneManager.sceneCountInBuildSettings)
             SceneManager.LoadScene(sceneLoading);
         else
@@ -492,7 +493,11 @@ public class Enemy : MonoBehaviour, IDataPersistence
     public void LoadData(GameData data)
     {
         health = data.healthBoss * healthMax;
+        Debug.Log(health);
         poise = data.poiseBoss * poiseMax;
+        if (player == null)
+            player = FindAnyObjectByType<FighterPlayerManager>();
+        player.gameUI.SetEnemyHealth(health/healthMax);
     }
     public void SaveData(ref GameData data)
     {

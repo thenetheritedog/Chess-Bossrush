@@ -58,4 +58,12 @@ public class FightingInput : MonoBehaviour
     {
         playerManager.Parry(inputVal.Get<float>() > 0.5f);
     }
+
+    public void OnPrevious(InputValue inputVal)
+    {
+        if (Time.timeScale == 1f)
+            Time.timeScale = 60f;
+        else
+            Time.timeScale = 1f;
+    }
 }

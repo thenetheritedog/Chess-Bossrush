@@ -18,7 +18,7 @@ public class TitleScript : MenuScript
         fight.RegisterCallback<ClickEvent>(LoadSceneNeeded);
         chess.RegisterCallback<ClickEvent>(LoadSceneNeeded);
         quit.RegisterCallback<ClickEvent>(Quit);
-        DataPersitenceManager.instance.NewGame();
+        //DataPersitenceManager.instance.NewGame();
     }
 
     void RemoveOverview(ClickEvent evt)

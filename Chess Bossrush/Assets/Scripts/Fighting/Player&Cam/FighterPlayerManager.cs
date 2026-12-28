@@ -52,7 +52,7 @@ public class FighterPlayerManager : MonoBehaviour, IDataPersistence
         cam = FindAnyObjectByType<CameraManager>();
         move = GetComponent<PlayerMovement>();
         anim = GetComponent<AnimationManager>();
-        DataPersitenceManager.instance.SetUpNewScene();
+        
     }
     private void Update()
     {
@@ -254,8 +254,11 @@ public class FighterPlayerManager : MonoBehaviour, IDataPersistence
     }
     public void LoadData(GameData data)
     {
+        Debug.Log(data.healthBoss);
+        Debug.Log(data.healthPlayer);
         health = data.healthPlayer * healthMax;
         poise = data.poisePlayer * poiseMax;
+        gameUI.SetPlayerHealth(health / healthMax);
     }
     public void SaveData(ref GameData data)
     {
