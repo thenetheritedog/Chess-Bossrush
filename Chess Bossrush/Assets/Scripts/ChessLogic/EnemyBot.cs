@@ -53,6 +53,8 @@ public class EnemyBot : MonoBehaviour
         EquinPieceLogic pieceSelected = board.equinBoardState[from.ToIndex()];
         if (stateOfCalc != StateOfCalc.MakingMove)
             yield break;
+        if (Time.timeScale != 1f)
+            yield return new WaitUntil(() => Time.timeScale == 1f);
         pieceSelected.UsePiece();
         pieceSelected.UpdatePiecePos(board.transform.GetChild(from.ToIndex()).transform.localPosition);
         pieceSelected.isSelectedRightNow = true;

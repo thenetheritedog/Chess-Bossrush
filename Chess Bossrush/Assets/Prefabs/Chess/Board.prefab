@@ -35,6 +35,52 @@ Transform:
   - {fileID: 6216101205621305998}
   m_Father: {fileID: 8891514017716657348}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &177383100243686638
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2627622698374675527}
+  - component: {fileID: 1666914528223907360}
+  m_Layer: 0
+  m_Name: EnemyBot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2627622698374675527
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 177383100243686638}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.8730484, z: -3.06}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8891514017716657348}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1666914528223907360
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 177383100243686638}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fb0710b3312a5bb44be9327cd271ec4f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  board: {fileID: 5077617616429114740}
+  stateOfCalc: 0
 --- !u!1 &477554071140317730
 GameObject:
   m_ObjectHideFlags: 0
@@ -20633,6 +20679,7 @@ Transform:
   - {fileID: 629014650925364239}
   - {fileID: 7481349312832832548}
   - {fileID: 6611109116328605669}
+  - {fileID: 2627622698374675527}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &360016162263756720
@@ -20921,7 +20968,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 0}
-  m_VersionIndex: 357
+  m_VersionIndex: 366
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -21196,8 +21243,7 @@ MonoBehaviour:
   coolEffect3: {fileID: 7702201291358714028}
   volume: {fileID: 4092355138328696171}
   take: {fileID: 8300000, guid: a3346ebcafa31894281151a9b353510a, type: 3}
-  enemyBot: {fileID: 0}
-  dataPersitenceManager: {fileID: 0}
+  enemyBot: {fileID: 1666914528223907360}
 --- !u!1 &9204801845070177806
 GameObject:
   m_ObjectHideFlags: 0

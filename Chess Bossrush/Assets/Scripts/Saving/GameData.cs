@@ -14,6 +14,8 @@ public class GameData
     public float healthBoss;
     public float poiseBoss;
 
+    public int timeStopAmount;
+
     public GameData()
     {
         savedFENGame = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
@@ -25,6 +27,8 @@ public class GameData
 
         healthBoss = 1f;
         poiseBoss = 0f;
+
+        timeStopAmount = 4;
     }
 }
 

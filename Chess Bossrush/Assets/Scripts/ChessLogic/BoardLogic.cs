@@ -11,10 +11,9 @@ using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 using UnityEngine.TextCore.Text;
 using UnityEngine.UI;
-
-
 public class BoardLogic : MonoBehaviour, IDataPersistence
 {
+    
     public EquinPieceLogic[] equinBoardState; 
     public bool blackTurn = false;
 
@@ -45,6 +44,7 @@ public class BoardLogic : MonoBehaviour, IDataPersistence
     [SerializeField] Volume volume;
     [SerializeField] AudioClip take;
     [SerializeField] EnemyBot enemyBot;
+    [SerializeField] ChessPlayerScript chessPlayer;
 
 
     string relayFEN;
@@ -56,7 +56,7 @@ public class BoardLogic : MonoBehaviour, IDataPersistence
     
     private void Update()
     {
-        if (Time.timeScale != 1f)
+        if (Time.timeScale == 0.1f)
             volume.weight += Time.deltaTime * 60f;
         else
             volume.weight -= Time.deltaTime * 6;
@@ -106,7 +106,7 @@ public class BoardLogic : MonoBehaviour, IDataPersistence
 
     public bool UpdateBoardPos(Position from, Position to, PieceType? promotion = null) 
     {
- 
+        
         var result = promotion is null? ChessEngine.TryMove(from,to) : ChessEngine.TryMove(from,to,promotion.Value);
         if (result)
         {
@@ -171,6 +171,8 @@ public class BoardLogic : MonoBehaviour, IDataPersistence
             upgradeShow.transform.position = upgradeShowDefaultPlace - Vector3.right * 10;
             if (ChessEngine.Status != GameStatus.Finished && blackTurn)
                 enemyBot.MakeMove(ChessEngine);
+            if (result.Success && chessPlayer.itemUsing != null)
+                chessPlayer.itemUsing.CanUseItem();
             return false;
         }
         

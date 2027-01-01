@@ -1,12 +1,25 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="False">
-    <Style src="project://database/Assets/UIDoc/Stylesheet.uss?fileID=7433441132597879392&amp;guid=51bb85bde2cbe894e9dc2cb680bff215&amp;type=3#Stylesheet" />
-    <ui:VisualElement name="ROOT" class="label visualElement" style="flex-grow: 1; align-self: flex-end;">
-        <ui:VisualElement name="Timer" class="visualElement" style="flex-grow: 0; width: 81px; align-self: auto; justify-content: flex-start; align-items: auto; background-color: rgb(203, 187, 165); align-content: auto;">
-            <ui:Label text="3" name="MinuteUntilSwap" class="timerText" />
-            <ui:Label text=":" name="InbetweenColon" class="timerText" style="rotate: 90deg; transform-origin: center; translate: 50% 0;" />
-            <ui:Label text="0&#10;0" name="SecondUntilSwap" class="timerText" />
-            <ui:Label text=":" name="InbetweenColon" class="timerText" style="rotate: 90deg; transform-origin: center; translate: 50% 0;" />
-            <ui:Label text="0&#10;0" name="MilliSecondUntilSwap" class="timerText" />
+    <Style src="project://database/Assets/UIDoc/Stylesheet.uss?fileID=7433441132597879392&amp;guid=51bb85bde2cbe894e9dc2cb680bff215&amp;type=3#Stylesheet[UNSUPPORTED_IN_UI_BUILDER]" />
+    <ui:VisualElement name="ROOT" class="label visualElement" style="position: relative; width: 100%; height: 100%; flex-grow: 1;">
+        <ui:VisualElement name="Information" style="flex-grow: 0; align-self: stretch; justify-content: center; align-items: stretch; align-content: auto; right: auto; width: 41%; left: auto; flex-direction: column; height: 100%;">
+            <ui:VisualElement name="Items" style="flex-grow: 0; justify-content: flex-start; flex-direction: row; width: 27%; height: 59%; background-color: rgba(0, 0, 0, 0.6); margin-top: 8px; margin-right: 8px; margin-bottom: 8px; margin-left: 8px; border-top-left-radius: 29px; border-top-right-radius: 29px; border-bottom-right-radius: 29px; border-bottom-left-radius: 29px; align-self: flex-start; flex-wrap: wrap; align-content: stretch; left: auto; right: auto; bottom: auto; align-items: stretch;">
+                <ui:Button text="Best:2" name="BestMove" class="itemButton" style="-unity-text-align: upper-center;" />
+                <ui:Button text="Hint:3" name="Hint" class="itemButton" style="-unity-text-align: upper-center;" />
+                <ui:Button text="Undo:4" name="Undo" class="itemButton" style="-unity-text-align: upper-center;" />
+                <ui:Button text="Stop:3" name="TheWorld" class="itemButton" style="-unity-text-align: upper-center;" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="TimerContainer" style="flex-grow: 0; -unity-text-align: middle-center; justify-content: center; align-items: flex-end; position: absolute; top: 0; bottom: 0; align-self: auto; right: 0;">
+            <ui:VisualElement name="Timer" class="visualElement" style="flex-grow: 0; width: 81px; align-self: auto; justify-content: flex-start; align-items: auto; background-color: rgb(203, 187, 165); align-content: auto; position: relative; bottom: 0; top: 0;">
+                <ui:Label text="3" name="MinuteUntilSwap" class="timerText" />
+                <ui:Label text=":" name="InbetweenColon" class="timerText" style="rotate: 90deg; transform-origin: center; translate: 50% 0;" />
+                <ui:Label text="0&#10;0" name="SecondUntilSwap" class="timerText" />
+                <ui:Label text=":" name="InbetweenColon" class="timerText" style="rotate: 90deg; transform-origin: center; translate: 50% 0;" />
+                <ui:Label text="0&#10;0" name="MilliSecondUntilSwap" class="timerText" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="fightingAgainst" style="flex-grow: 1; width: 60%; position: absolute; align-self: center; align-items: center; justify-content: center; align-content: flex-start; flex-direction: column; top: 0;">
+            <ui:Label text="VS. Martin" name="Label" style="background-color: rgb(91, 56, 66); align-self: center; margin-top: 1px; margin-right: 1px; margin-bottom: 1px; margin-left: 1px; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0; text-shadow: 0 5.3px 2.3px rgba(255, 0, 0, 0); -unity-text-outline-width: 5px; font-size: 68px; align-items: center; -unity-text-align: middle-center; justify-content: center;" />
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

@@ -1,22 +1,40 @@
 
 using System;
+using System.Collections;
+using UnityEditor.Rendering.Fullscreen.ShaderGraph;
 using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
-using UnityEngine.UI;
+
 using UnityEngine.UIElements;
 
 public class ChessUIScript : MenuScript, IDataPersistence
 {
+    
+    ChessPlayerScript playerScript;
+    
 
     Label minuteUntilSwap;
     Label secondUntilSwap;
     Label milliSecondUntilSwap;
     Timer timer;
+    Button theWorld;
     protected override void OnRootReady()
     {
+        playerScript = FindAnyObjectByType<ChessPlayerScript>();
+
+        theWorld.RegisterCallback<ClickEvent>(StopTime);
+    }
+
+    void StopTime(ClickEvent evt)
+    {
+        int value = playerScript.timeStopItem.CanUseItem();
+        theWorld.text = "Stop:" + value;
         
     }
 
+    
     public void LoadData(GameData data)
     {
         timer = new Timer(minuteUntilSwap,secondUntilSwap,milliSecondUntilSwap,data.currentFight);
@@ -30,6 +48,7 @@ public class ChessUIScript : MenuScript, IDataPersistence
     private void Update()
     {
         timer.UpdateText();
+        
     }
 }
 

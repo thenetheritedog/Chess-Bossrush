@@ -9,25 +9,28 @@ using UnityEngine.SceneManagement;
 
 public class DataPersitenceManager : MonoBehaviour 
 {
-    [SerializeField] string fileName;
+    
+
+    [SerializeField] string fileName = "Data";
     private GameData gameData;
     List<IDataPersistence> dataPersitenceObjects;
 
     public static DataPersitenceManager instance { get; private set; }
     FileDataHandler fileDataHandler;
 
-    
-    private void Awake()
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    public static void Initialize()
     {
-        if (instance != null && instance != this)
+        GameObject managerInst = new GameObject("DataManager");
+        DataPersitenceManager managerScriptInst = managerInst.AddComponent<DataPersitenceManager>();
+        if (instance != null && instance != managerScriptInst)
         {
             Debug.Log("Found more than one Data Persistence Manager in scene");
-            Destroy(gameObject);
             return;
         }
-        NewGame();
-        instance = this;
-        DontDestroyOnLoad(gameObject);
+        managerScriptInst.NewGame();
+        instance = managerScriptInst;
+        DontDestroyOnLoad(managerInst);
     }
 
     private void Start()
