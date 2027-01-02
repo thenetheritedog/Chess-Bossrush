@@ -20,18 +20,25 @@ public class ChessUIScript : MenuScript, IDataPersistence
     Label milliSecondUntilSwap;
     Timer timer;
     Button theWorld;
+    Button bestMove;
     protected override void OnRootReady()
     {
         playerScript = FindAnyObjectByType<ChessPlayerScript>();
 
         theWorld.RegisterCallback<ClickEvent>(StopTime);
+        bestMove.RegisterCallback<ClickEvent>(BestMove);
     }
 
     void StopTime(ClickEvent evt)
     {
         int value = playerScript.timeStopItem.CanUseItem();
         theWorld.text = "Stop:" + value;
-        
+    }
+
+    void BestMove(ClickEvent evt)
+    {
+        int value = playerScript.bestMoveItem.CanUseItem();
+        bestMove.text = "Best:" + value;
     }
 
     

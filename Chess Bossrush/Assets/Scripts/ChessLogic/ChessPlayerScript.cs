@@ -1,5 +1,7 @@
 using System;
 using System.Collections;
+using System.IO;
+using ChessEngine.Bot;
 using ChessEngine.Core;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -11,10 +13,11 @@ public class ChessPlayerScript : MonoBehaviour, IDataPersistence
     [Header("Items")]
     [NonSerialized] public Item itemUsing;
     public Item timeStopItem;
+    public Item bestMoveItem;
 
     [Header("LogicNeeded")]
     public EquinPieceLogic pieceUsing;
-    [SerializeField] BoardLogic board;
+    public BoardLogic board;
     public Vector2 mousePos;
     [SerializeField] bool isPromotion = false;
     [SerializeField] LayerMask boardLayer;
@@ -22,45 +25,54 @@ public class ChessPlayerScript : MonoBehaviour, IDataPersistence
     [Header("Cool effects :3")]
     [SerializeField] UniversalRendererData universalRenderData;
     public FullScreenPassRendererFeature feature;
+    [SerializeField] Animation fromAnim;
+    [SerializeField] Animation toAnim;
 
+    [NonSerialized] public Move? bestMove;
+
+    
     Vector3 mouseMoveCam;
     Position promotionSquare;
-    float timeElapsed = 0f;
+    [SerializeField]float timeElapsed = 0f;
     private void Start()
     {
         DataPersitenceManager.instance.SetUpNewScene();
         Application.targetFrameRate = 60;
         universalRenderData.TryGetRendererFeature(out feature);
-        timeStopItem.NeededVars(StopTime,this);
+        feature.passMaterial = null;
+        timeStopItem.NeededVars("StopTimeThing",this);
+        bestMoveItem.NeededVars("BestMoveIEnumerator", this);
+        
     }
 
     public void SaveData(ref GameData data)
     {
         data.timeStopAmount = timeStopItem.amount;
+        data.bestMoveAmount = bestMoveItem.amount;
     }
     
     public void LoadData(GameData data)
     {
         timeStopItem.amount = data.timeStopAmount;
+        bestMoveItem.amount = data.bestMoveAmount;
     }
     private void Update()
     {
         transform.forward = new Vector3(Mathf.Sin(Time.time / 5f) / 250f, Mathf.Cos(Time.time / 1.67f + 1.987f) / 200f, 1f);
         transform.forward += mouseMoveCam;
-        timeElapsed += Time.deltaTime;
-        if (itemUsing != null)
+        if (itemUsing == null)
+            timeElapsed += Time.deltaTime;
+        else
         {
-            if (itemUsing.activated)
-                itemUsing.volume.weight = timeElapsed;
-            else
-                itemUsing.volume.weight = 1 - timeElapsed;
-            if (timeElapsed < itemUsing.length)
+            timeElapsed += itemUsing.activated ? Time.deltaTime : -Time.deltaTime;
+            if (timeElapsed < itemUsing.length && timeElapsed > 0f)
             {
                 if (feature != null)
-                    feature.passMaterial.SetFloat("_TimeAmount", Mathf.Sin(timeElapsed / itemUsing.length * Mathf.PI));
-                Time.timeScale = 1 - Mathf.Sin(timeElapsed / itemUsing.length * Mathf.PI) / 1.2f;
+                    feature.passMaterial.SetFloat("_TimeAmount", timeElapsed / itemUsing.length);
+                //Time.timeScale = 1 - Mathf.Sin(timeElapsed / itemUsing.length * Mathf.PI) / 1.2f;
             }
         }
+        
     }
     public void FindPiece()
     {
@@ -153,51 +165,91 @@ public class ChessPlayerScript : MonoBehaviour, IDataPersistence
         mouseMoveCam = Vector3.Lerp(moveCameraThing,moveCameraThing.normalized, moveCameraThing.magnitude)/50f;
     }
 
-    void StopTime()
+    public void SetUpItem(string enumerator)
     {
         universalRenderData.TryGetRendererFeature(out feature);
-        feature.passMaterial = timeStopItem.material;
-        StartCoroutine(StopTimeThing());
+        feature.passMaterial = itemUsing.material;
+        if (!itemUsing.activated)
+            timeElapsed = -50;
+        StartCoroutine(enumerator);
     }
-    public IEnumerator StopTimeThing()
+    IEnumerator StopTimeThing()
     {
-        
         yield return new WaitForSecondsRealtime(itemUsing.timeDelay);
-        timeElapsed = 0f;
+        timeElapsed = itemUsing.activated ? itemUsing.length : 0f;
         itemUsing.activated = !itemUsing.activated;
         Timer.timerInstance.StopTimer();
         yield return new WaitForSeconds(itemUsing.length);
-        feature.passMaterial.SetFloat("_TimeAmount", 0f);
+        feature.passMaterial.SetFloat("_TimeAmount", itemUsing.activated ? 1f: 0f);
         Time.timeScale = 1f;
         itemUsing.clickedDelay = false;
         if (!itemUsing.activated)
             itemUsing = null;
     }
+
+    public async void SetBestMove(Engine engine)
+    {
+        ChessBot bot = new ChessBot(PieceColor.White, engine);
+        Move result = await bot.ChooseBestAsync();
+        Debug.Log($"BestMoveFound it is {result.From} to {result.To}");
+        if (bestMove == null)
+            bestMove = result;
+    }
+    IEnumerator BestMoveIEnumerator()
+    {
+        timeElapsed = itemUsing.activated ? itemUsing.length : 0f;
+        itemUsing.activated = !itemUsing.activated;
+        yield return new WaitForSecondsRealtime(itemUsing.length);
+        feature.passMaterial.SetFloat("_TimeAmount", itemUsing.activated ? 1f : 0f);
+        if (bestMove == null && itemUsing.activated)
+            yield return new WaitUntil(() => bestMove!=null);
+        Time.timeScale = 1f;
+        itemUsing.clickedDelay = false;
+        if (!itemUsing.activated)
+        {
+            itemUsing = null;
+
+            fromAnim.Play("DisableLockOn");
+            toAnim.Play("DisableLockOn");
+
+        }
+        else
+        {
+            fromAnim.Play("LockOn");
+            toAnim.Play("LockOn");
+            fromAnim.transform.position = board.transform.GetChild(bestMove.Value.From.ToIndex()).transform.position;
+            fromAnim.transform.position = Vector3.Lerp(fromAnim.transform.position, transform.position, 0.5f);
+            fromAnim.transform.forward = fromAnim.transform.position - transform.position;
+            toAnim.transform.position = board.transform.GetChild(bestMove.Value.To.ToIndex()).transform.position;
+            toAnim.transform.position = Vector3.Lerp(toAnim.transform.position, transform.position, 0.5f);
+            toAnim.transform.forward = toAnim.transform.position - transform.position;
+        }
+    }
+    
 }
 
 [System.Serializable]
 public class Item
 {
     public int amount;
-    public Action action;
+    public string enumerator;
     public AudioClip audio;
     public Material material;
-    public Volume volume;
     public ChessPlayerScript playerScript;
     public float timeElapsed = 0f;
     public float timeDelay = 0f;
     public float length = 1f;
     public bool activated = false;
     public bool clickedDelay = false;
-    public void NeededVars(Action actionSet, ChessPlayerScript player)
+    public void NeededVars(string enumSet, ChessPlayerScript player)
     {
-        action = actionSet;
+        enumerator = enumSet;
         playerScript = player;
     }
 
     public int CanUseItem()
     {
-        if (clickedDelay)
+        if (clickedDelay || (playerScript.board.blackTurn && !activated))
             return amount;
         if (amount <= 0 && !activated)
             return 0;
@@ -208,7 +260,7 @@ public class Item
         if (playerScript.itemUsing != this && playerScript.itemUsing != null)
             playerScript.itemUsing.activated = false;
         playerScript.itemUsing = this;
-        action();
+        playerScript.SetUpItem(enumerator);
         return amount;
     }
 }

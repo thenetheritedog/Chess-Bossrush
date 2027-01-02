@@ -1,12 +1,12 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="False">
-    <Style src="project://database/Assets/UIDoc/Stylesheet.uss?fileID=7433441132597879392&amp;guid=51bb85bde2cbe894e9dc2cb680bff215&amp;type=3#Stylesheet[UNSUPPORTED_IN_UI_BUILDER]" />
+    <Style src="project://database/Assets/UIDoc/Stylesheet.uss?fileID=7433441132597879392&amp;guid=51bb85bde2cbe894e9dc2cb680bff215&amp;type=3#Stylesheet" />
     <ui:VisualElement name="ROOT" class="label visualElement" style="position: relative; width: 100%; height: 100%; flex-grow: 1;">
         <ui:VisualElement name="Information" style="flex-grow: 0; align-self: stretch; justify-content: center; align-items: stretch; align-content: auto; right: auto; width: 41%; left: auto; flex-direction: column; height: 100%;">
             <ui:VisualElement name="Items" style="flex-grow: 0; justify-content: flex-start; flex-direction: row; width: 27%; height: 59%; background-color: rgba(0, 0, 0, 0.6); margin-top: 8px; margin-right: 8px; margin-bottom: 8px; margin-left: 8px; border-top-left-radius: 29px; border-top-right-radius: 29px; border-bottom-right-radius: 29px; border-bottom-left-radius: 29px; align-self: flex-start; flex-wrap: wrap; align-content: stretch; left: auto; right: auto; bottom: auto; align-items: stretch;">
                 <ui:Button text="Best:2" name="BestMove" class="itemButton" style="-unity-text-align: upper-center;" />
                 <ui:Button text="Hint:3" name="Hint" class="itemButton" style="-unity-text-align: upper-center;" />
                 <ui:Button text="Undo:4" name="Undo" class="itemButton" style="-unity-text-align: upper-center;" />
-                <ui:Button text="Stop:3" name="TheWorld" class="itemButton" style="-unity-text-align: upper-center;" />
+                <ui:Button text="Stop:4" name="TheWorld" class="itemButton" style="-unity-text-align: upper-center;" />
             </ui:VisualElement>
         </ui:VisualElement>
         <ui:VisualElement name="TimerContainer" style="flex-grow: 0; -unity-text-align: middle-center; justify-content: center; align-items: flex-end; position: absolute; top: 0; bottom: 0; align-self: auto; right: 0;">

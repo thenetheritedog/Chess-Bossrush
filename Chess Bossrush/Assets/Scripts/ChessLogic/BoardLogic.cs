@@ -173,6 +173,11 @@ public class BoardLogic : MonoBehaviour, IDataPersistence
                 enemyBot.MakeMove(ChessEngine);
             if (result.Success && chessPlayer.itemUsing != null)
                 chessPlayer.itemUsing.CanUseItem();
+            if (result.Success && ChessEngine.Status != GameStatus.Finished && !blackTurn)
+            {
+                chessPlayer.bestMove = null;
+                chessPlayer.SetBestMove(ChessEngine);
+            }
             return false;
         }
         
@@ -249,6 +254,8 @@ public class BoardLogic : MonoBehaviour, IDataPersistence
                 }
             }
         }
+        if (ChessEngine.CurrentColor == PieceColor.White)
+            chessPlayer.SetBestMove(ChessEngine);
     }
 
     GameObject LoadPiece(string whatToPick)

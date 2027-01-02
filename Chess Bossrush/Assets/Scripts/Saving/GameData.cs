@@ -15,6 +15,7 @@ public class GameData
     public float poiseBoss;
 
     public int timeStopAmount;
+    public int bestMoveAmount;
 
     public GameData()
     {
@@ -29,6 +30,7 @@ public class GameData
         poiseBoss = 0f;
 
         timeStopAmount = 4;
+        bestMoveAmount = 2;
     }
 }
 
